@@ -2,6 +2,7 @@ import streamlit as st
 import requests
 import pandas as pd
 from datetime import datetime
+import math
 import time
 from requests.adapters import HTTPAdapter
 from urllib3.util.retry import Retry
@@ -94,24 +95,43 @@ def fetch_all():
 # ─────────────────────────────────────────────
 # SUMMARISE
 # ─────────────────────────────────────────────
+def safe_pct(value):
+    """Return value as a finite float, or None if missing / invalid (None, NaN, '', 'abc')."""
+    try:
+        pct = float(value)
+    except (TypeError, ValueError):
+        return None
+    return pct if math.isfinite(pct) else None
+
+def pct_sort_key(pct):
+    """Sort key for percentage changes: highest first, missing (None) always last."""
+    return (pct is None, -(pct if pct is not None else 0.0))
+
 def summarize(coins):
     rows    = []
     changes = []
     for c in coins:
-        chg = c.get("price_change_percentage_24h") or 0.0
-        changes.append(chg)
+        chg = safe_pct(c.get("price_change_percentage_24h"))
+        if chg is not None:
+            changes.append(chg)
         rows.append({
             "Coin":    c.get("name", "?"),
             "Symbol":  c.get("symbol", "").upper(),
             "Price":   c.get("current_price") or 0,
             "Mkt Cap": c.get("market_cap") or 0,
-            "24h %":   round(chg, 2),
+            "24h %":   round(chg, 2) if chg is not None else None,
             "Volume":  c.get("total_volume") or 0,
         })
     avg       = sum(changes) / len(changes) if changes else 0.0
     threshold = max(abs(avg) * OUTLIER_THRESHOLD, 5)
-    outlier   = next((r for r in rows if abs(r["24h %"] - avg) > threshold), None)
-    return {"avg": avg, "rows": rows, "outlier": outlier}
+    outlier   = next(
+        (r for r in rows if r["24h %"] is not None and abs(r["24h %"] - avg) > threshold),
+        None,
+    )
+    # Biggest gainer first, biggest loser last, missing values at the very bottom.
+    # (list.sort is stable, so equal values keep their original relative order.)
+    rows.sort(key=lambda r: pct_sort_key(r["24h %"]))
+    return {"avg": avg, "rows": rows, "outlier": outlier, "valid": len(changes)}
 
 # ─────────────────────────────────────────────
 # GLOBAL BASE STYLES
@@ -173,6 +193,15 @@ sector_data = {
     name: summarize([coin_map[cid] for cid in ids if cid in coin_map])
     for name, ids in SECTORS.items()
 }
+
+# Highest-gaining sector first (left → right in Overview, top → bottom in Coin Breakdown).
+# Re-evaluated on every run, so it follows the data whenever it refreshes.
+sector_data = dict(
+    sorted(
+        sector_data.items(),
+        key=lambda kv: pct_sort_key(kv[1]["avg"] if kv[1]["valid"] else None),
+    )
+)
 
 # ─────────────────────────────────────────────
 # HEADER
@@ -312,7 +341,10 @@ for name, data in sector_data.items():
         def combined_style(row, _out_sym=out_sym, _colour=colour):
             if _out_sym and row["Symbol"] == _out_sym:
                 return [f"background-color:{OUTLIER_BG};color:{OUTLIER_COL};font-weight:700"] * len(row)
-            chg_col = POS_COL if row["24h %"] >= 0 else NEG_COL
+            if pd.isna(row["24h %"]):
+                chg_col = _colour          # missing value: neutral, sector colour
+            else:
+                chg_col = POS_COL if row["24h %"] >= 0 else NEG_COL
             return [
                 f"color:{_colour};font-weight:700;background-color:#000000",
                 f"color:{_colour};opacity:0.7;background-color:#000000",
@@ -330,7 +362,7 @@ for name, data in sector_data.items():
                 "Mkt Cap": "${:,.0f}",
                 "24h %":   "{:+.2f}%",
                 "Volume":  "${:,.0f}",
-            })
+            }, na_rep="N/A")
             .set_table_styles([
                 {
                     "selector": "thead th",

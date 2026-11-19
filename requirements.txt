@@ -42,3 +42,4 @@ pytrends
 beautifulsoup4
 aiohttp
 trendspy
+pytest

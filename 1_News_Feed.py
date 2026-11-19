@@ -24,11 +24,18 @@ from dotenv import load_dotenv
 try:
     from logic.hype_scorer import score_hype
     from logic.shill_db import init_db, log_headline, log_price_snapshot
-    from market_data import get_btc_price
+    from market_data import get_btc_price, get_btc_price_at
     _SHILL_OK = True
 except Exception as _shill_imp_err:
     _SHILL_OK = False
     logging.getLogger(__name__).warning("Shill Tracker imports unavailable: %s", _shill_imp_err)
+
+try:
+    from logic import youtube_intel as yt_intel
+    _YT_INTEL_OK = True
+except Exception as _yt_imp_err:
+    _YT_INTEL_OK = False
+    logging.getLogger(__name__).warning("YouTube Intel imports unavailable: %s", _yt_imp_err)
 
 logger = logging.getLogger(__name__)
 
@@ -233,6 +240,7 @@ def fetch_all_articles(source_tuples: tuple):
                 articles.append({
                     "title":          title,
                     "link":           entry.get("link", "#"),
+                    "summary":        entry.get("summary", ""),
                     "pub_dt":         pub_dt,
                     "pub_str":        pub_str,
                     "is_new":         pub_dt is not None and (now - pub_dt) < timedelta(hours=NEW_HOURS),
@@ -316,6 +324,30 @@ async def batch_fetch_youtube_network(api_key, category_list):
         ]
         all_results = await asyncio.gather(*tasks)
 
+    # Flatten + enrich with videos.list (1 quota unit) then persist to youtube_intel.db
+    flat = []
+    for channel_videos in all_results:
+        flat.extend(channel_videos)
+
+    enrich_err = None
+    if flat and _YT_INTEL_OK:
+        try:
+            yt_intel.init_db()
+            enriched, enrich_err = yt_intel.enrich_and_store(api_key, flat, source="trusted_network")
+            by_id = {e["video_id"]: e for e in enriched if e.get("video_id")}
+            for v in flat:
+                link = v.get("link") or ""
+                vid = link.split("v=")[-1][:11] if "v=" in link else None
+                if vid and vid in by_id:
+                    e = by_id[vid]
+                    v["video_id"] = vid
+                    v["views"] = e.get("view_count")
+                    v["duration"] = e.get("duration") or ""
+                    v["description"] = (e.get("description") or "")[:500]
+        except Exception as ex:
+            logger.warning("YT enrich/store failed: %s", ex)
+            enrich_err = str(ex)
+
     by_cat = defaultdict(list)
     for (ch_name, _), channel_videos in zip(TRUSTED_CHANNELS.items(), all_results):
         debug_log[ch_name] = channel_videos
@@ -324,6 +356,8 @@ async def batch_fetch_youtube_network(api_key, category_list):
 
     import streamlit as _st
     _st.session_state["yt_debug_log"] = debug_log
+    if enrich_err:
+        _st.session_state["yt_enrich_error"] = enrich_err
 
     return {
         cat: sorted(
@@ -372,12 +406,16 @@ def render_video(v):
     cls = "art-new-yt" if is_new else "art-old-yt"
     new_badge = '<span class="nbadge">NEW</span>' if is_new else ""
     login_badge = '<span class="newlogin-badge">SINCE LOGIN</span>' if is_since_login and not is_new else ""
+    views = v.get("views")
+    views_str = f" · {views:,} views" if isinstance(views, int) else ""
+    dur = v.get("duration") or ""
+    dur_str = f" · {dur}" if dur else ""
     st.markdown(f"""
 <div class="art">
   <div class="{cls}"><a href="{v['link']}" target="_blank">{v['title']}</a>{new_badge}{login_badge}</div>
   <div class="art-meta">
     <span style="color:{C_YT}; font-weight:700;">{v['channel']}</span>
-    <span class="mtime">{v.get('pub_str','—')}</span>
+    <span class="mtime">{v.get('pub_str','—')}{views_str}{dur_str}</span>
   </div>
 </div>""", unsafe_allow_html=True)
 
@@ -458,13 +496,27 @@ show_cats = sorted(
     reverse=True,
 )
 
-# ── Shill Tracker: log headlines + current BTC price (idempotent on URL) ──────
+# ── Shill Tracker: log headlines + publication-time BTC (idempotent on URL) ──
 if _SHILL_OK:
     try:
         init_db()
         btc_now = get_btc_price().get("price")
         if btc_now:
             log_price_snapshot(btc_now)
+
+        # Reverse map: channel display name / API title → stable channel ID
+        _channel_id_by_name = {name: cid for name, cid in TRUSTED_CHANNELS.items()}
+
+        def _entry_price(pub_dt):
+            """BTC nearest to publication time; fall back to live price."""
+            try:
+                hist = get_btc_price_at(pub_dt)
+                if hist is not None and hist > 0:
+                    log_price_snapshot(hist, ts=pub_dt)
+                    return hist
+            except Exception:
+                pass
+            return btc_now
 
         for a in all_articles:
             if not a.get("pub_dt") or not a.get("link"):
@@ -477,25 +529,43 @@ if _SHILL_OK:
                 category=a.get("category") or "General",
                 published_at=a["pub_dt"],
                 hype_score=score_hype(a["title"]),
-                btc_price_at_post=btc_now,
+                btc_price_at_post=_entry_price(a["pub_dt"]),
             )
 
         for cat_vids in yt_data_for_sort.values():
             for v in cat_vids:
                 if not v.get("pub_dt") or not v.get("link"):
                     continue
+                ch_name = v.get("channel") or "YouTube"
+                # Prefer exact TRUSTED_CHANNELS key match, else name lookup
+                ch_id = _channel_id_by_name.get(ch_name)
+                if ch_id is None:
+                    # API channelTitle may differ slightly — try case-insensitive
+                    for k, cid in TRUSTED_CHANNELS.items():
+                        if k.lower() == ch_name.lower():
+                            ch_id = cid
+                            break
                 log_headline(
-                    source_name=v.get("channel") or "YouTube",
+                    source_name=ch_name,
                     source_type="video",
                     title=v["title"],
                     url=v["link"],
                     category=v.get("category") or "General",
                     published_at=v["pub_dt"],
                     hype_score=score_hype(v["title"]),
-                    btc_price_at_post=btc_now,
+                    btc_price_at_post=_entry_price(v["pub_dt"]),
+                    source_id=ch_id,
                 )
     except Exception as e:
         logger.warning("Shill Tracker logging failed: %s", e)
+
+# ── Article Intel: queue feed articles for background collection (DB insert only, no network here) ──
+try:
+    from article_intel.integration import queue_articles_once, ensure_worker
+    queue_articles_once(all_articles, st.session_state)
+    ensure_worker()
+except Exception as e:
+    logger.warning("Article Intel unavailable: %s", e)
 
 n_total       = len(all_articles)
 n_new         = cnt_new(all_articles)

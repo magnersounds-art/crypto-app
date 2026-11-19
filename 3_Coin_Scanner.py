@@ -101,6 +101,12 @@ try:
 except ImportError as _e:
     CORE_OK, CORE_ERR = False, str(_e)
 
+try:
+    from logic import youtube_intel as yt_intel
+    _YT_INTEL_OK = True
+except Exception:
+    _YT_INTEL_OK = False
+
 CG_BASE = "https://api.coingecko.com/api/v3"
 YT_SEARCH_URL = "https://www.googleapis.com/youtube/v3/search"
 YT_VIDEOS_URL = "https://www.googleapis.com/youtube/v3/videos"
@@ -570,6 +576,32 @@ def run_crypto_scanner():
                             vc = (s.get("statistics") or {}).get("viewCount")
                             v["views"] = int(vc) if vc is not None else None
                             v["duration"] = _fmt_duration((s.get("contentDetails") or {}).get("duration", ""))
+            except Exception:
+                pass
+        # Persist to YouTube Intelligence DB (reuses already-fetched stats; no extra API call)
+        if vids and _YT_INTEL_OK:
+            try:
+                yt_intel.init_db()
+                for v in vids:
+                    pub = ""
+                    if v.get("pub_dt"):
+                        try:
+                            pub = v["pub_dt"].strftime("%Y-%m-%dT%H:%M:%SZ")
+                        except Exception:
+                            pass
+                    yt_intel.upsert_video(
+                        v["id"],
+                        v.get("title") or "",
+                        v.get("link") or f"https://www.youtube.com/watch?v={v['id']}",
+                        channel_name=v.get("channel") or "",
+                        channel_id=v.get("channel_id") or "",
+                        description=v.get("desc") or "",
+                        published_at=pub,
+                        duration=v.get("duration") or "",
+                        source="scanner_search",
+                        view_count=v.get("views"),
+                        run_extraction=True,
+                    )
             except Exception:
                 pass
         return vids

@@ -54,6 +54,8 @@ pages = [
     st.Page("scanner_hub.py", title="SCANNER", icon="🔍", url_path="scanner"),
     st.Page("5_Celestial_Intel.py", title="CELESTIAL INTEL", icon="🌙", url_path="celestial-intel"),
     st.Page("6_Shill_Tracker.py", title="SHILL TRACKER", icon="📡", url_path="shill-tracker"),
+    st.Page("7_YouTube_Intel.py", title="YOUTUBE INTEL", icon="▶", url_path="youtube-intel"),
+    st.Page("8_Exchange_Intelligence.py", title="EXCHANGE INTEL", icon="📈", url_path="exchange-intel"),
 ]
 
 pg = st.navigation(pages)

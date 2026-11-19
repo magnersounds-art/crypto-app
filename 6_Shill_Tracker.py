@@ -3,16 +3,18 @@
 
 Read-only Shill Tracker dashboard.
 - Stat cards
-- BTC price + hype overlay chart
-- Source leaderboard (avg hype + accuracy per horizon)
+- Source leaderboard (avg hype + accuracy per horizon) with date window
 - Source drill-down table with pending/resolved horizons
+- Auto BTC snapshot + auto-resolves pending horizons on load
+
+Theme CSS is intentionally minimal (same pattern as the working baseline).
+Avoid broad widget/text overrides that can break Streamlit rendering.
 """
 
 from __future__ import annotations
 
 import streamlit as st
 import pandas as pd
-from datetime import datetime, timezone
 from pathlib import Path
 import sys
 
@@ -29,15 +31,14 @@ from logic.shill_db import (
     loudest_source,
     source_leaderboard,
     headlines_for_source,
-    recent_headlines,
-    get_price_series,
     best_backtest_summary,
+    horizon_status_counts,
 )
-from market_data import get_btc_price
+from market_data import get_btc_price, get_btc_price_at
 
 C_BG = "#000000"
 C_WHITE = "#FFFFFF"
-C_MUTED = "#555555"
+C_MUTED = "#B0B0B0"  # secondary text — readable on black (was #555555)
 C_BORDER = "#222222"
 C_GREEN = "#39FF14"
 C_CYAN = "#00FFFF"
@@ -45,6 +46,7 @@ C_PINK = "#FF1493"
 C_CARD = "#0a0a0a"
 C_ORANGE = "#F7931A"
 
+# Minimal theme CSS only — do not style all labels/spans/markdown globally
 st.markdown(
     f"""
 <style>
@@ -74,20 +76,20 @@ div[data-testid="stDecoration"] {{ display: none; }}
     padding: 14px 16px;
 }}
 .stat-lbl {{
-    font-size: 11px;
+    font-size: 12px;
     color: {C_MUTED};
     text-transform: uppercase;
     letter-spacing: 0.08em;
     margin-bottom: 6px;
 }}
 .stat-val {{
-    font-size: 22px;
+    font-size: 24px;
     font-weight: 700;
     color: {C_GREEN};
     line-height: 1.2;
 }}
 .stat-sub {{
-    font-size: 11px;
+    font-size: 12px;
     color: {C_MUTED};
     margin-top: 4px;
 }}
@@ -108,40 +110,39 @@ div[data-testid="stDecoration"] {{ display: none; }}
 
 init_db()
 
-hc, ac1, ac2 = st.columns([6, 1.2, 1.2])
-with hc:
-    st.markdown(
-        f'<h1 style="color:{C_WHITE};font-size:26px;margin-bottom:2px;">📡 SHILL TRACKER</h1>',
-        unsafe_allow_html=True,
-    )
-with ac1:
-    if st.button("Snapshot BTC", help="Log current BTC price into price_snapshots"):
-        btc = get_btc_price()
-        price = btc.get("price")
-        if price:
-            ok = log_price_snapshot(price)
-            st.toast(f"Snapshot {'saved' if ok else 'skipped'}: ${price:,.0f}")
-        else:
-            st.toast("BTC price unavailable", icon="⚠️")
-with ac2:
-    if st.button("Resolve horizons", help="Backfill pending 24h/7d/14d/30d windows"):
-        n = resolve_pending_horizons()
-        st.toast(f"Resolved {n} horizon row(s)")
+# Automatic live BTC snapshot (no manual button)
+try:
+    _btc = get_btc_price().get("price")
+    if _btc:
+        log_price_snapshot(_btc)
+except Exception:
+    pass
+
+# Automatic horizon resolution (existing rate limits / max 12 historical fetches)
+_n_resolved = resolve_pending_horizons(
+    max_rows=200,
+    historical_fetcher=get_btc_price_at,
+    max_skew_hours=12,
+    max_historical_fetches=12,
+)
 
 st.markdown(
-    f'<p style="color:{C_MUTED};font-size:12px;margin-top:-6px;margin-bottom:14px;">'
+    f'<h1 style="color:{C_WHITE};font-size:26px;margin-bottom:2px;">📡 SHILL TRACKER</h1>',
+    unsafe_allow_html=True,
+)
+
+st.markdown(
+    f'<p style="color:{C_MUTED};font-size:15px;margin-top:-6px;margin-bottom:14px;line-height:1.4;">'
     f"Logged headlines · hype scores · BTC reaction by horizon · read-only from SQLite</p>",
     unsafe_allow_html=True,
 )
 
-range_label = st.radio(
-    "Chart window",
-    options=["24h", "7d", "14d", "30d"],
-    index=1,
-    horizontal=True,
-    label_visibility="collapsed",
-)
-range_hours = {"24h": 24, "7d": 24 * 7, "14d": 24 * 14, "30d": 24 * 30}[range_label]
+if _n_resolved:
+    st.markdown(
+        f'<p style="color:{C_MUTED};font-size:13px;">'
+        f"Auto-resolved {_n_resolved} horizon row(s) on load.</p>",
+        unsafe_allow_html=True,
+    )
 
 n_head = count_headlines()
 avg_h = avg_hype()
@@ -167,7 +168,7 @@ st.markdown(
   </div>
   <div class="stat-card">
     <div class="stat-lbl">Loudest source</div>
-    <div class="stat-val" style="font-size:16px;">{loud_txt}</div>
+    <div class="stat-val" style="font-size:18px;">{loud_txt}</div>
     <div class="stat-sub">highest avg hype (≥3)</div>
   </div>
   <div class="stat-card">
@@ -180,52 +181,36 @@ st.markdown(
     unsafe_allow_html=True,
 )
 
-st.markdown('<div class="section-hdr">PRICE / HYPE OVERLAY</div>', unsafe_allow_html=True)
-
-price_rows = get_price_series(hours=range_hours)
-hl_rows = recent_headlines(hours=range_hours, limit=300)
-
-if price_rows:
-    pdf = pd.DataFrame(price_rows)
-    pdf["timestamp"] = pd.to_datetime(pdf["timestamp"])
-    pdf = pdf.set_index("timestamp").sort_index()
-    chart_df = pd.DataFrame({"BTC USD": pdf["price"]})
-    st.line_chart(chart_df, height=260, use_container_width=True)
-else:
-    st.info("No price snapshots yet. Click **Snapshot BTC** to start the series.")
-
-if hl_rows:
-    hdf = pd.DataFrame(hl_rows)
-    hdf["published_at"] = pd.to_datetime(hdf["published_at"])
-    hype_series = (
-        hdf.set_index("published_at")["hype_score"]
-        .resample("1h")
-        .mean()
-        .dropna()
-    )
-    if not hype_series.empty:
-        st.caption("Mean hype score per hour (same window)")
-        st.line_chart(hype_series.to_frame("Hype"), height=180, use_container_width=True)
-else:
-    st.caption("No headlines in this window yet — open NEWS FEED to log some.")
-
 st.markdown('<div class="section-hdr">SOURCE LEADERBOARD</div>', unsafe_allow_html=True)
 
-board = source_leaderboard()
+# selectbox: readable without aggressive radio CSS
+lb_window = st.selectbox(
+    "Leaderboard window",
+    options=["7d", "30d", "90d", "all"],
+    index=1,
+)
+
+board = source_leaderboard(window=lb_window)
 if board:
-    bdf = pd.DataFrame(board)
-    bdf = bdf.rename(
-        columns={
-            "source": "Source",
-            "n": "N",
-            "avg_hype": "Avg Hype",
-            "avg_entry": "Avg Entry $",
-            "acc_24h": "24h %",
-            "acc_7d": "7d %",
-            "acc_14d": "14d %",
-            "acc_30d": "30d %",
-        }
-    )
+    rows = []
+    for b in board:
+        rows.append(
+            {
+                "Source": b["source"],
+                "N": b["n"],
+                "Avg Hype": b["avg_hype"],
+                "Avg Entry $": b["avg_entry"],
+                "24h %": b.get("acc_24h"),
+                "24h n": b.get("n_24h", 0),
+                "7d %": b.get("acc_7d"),
+                "7d n": b.get("n_7d", 0),
+                "14d %": b.get("acc_14d"),
+                "14d n": b.get("n_14d", 0),
+                "30d %": b.get("acc_30d"),
+                "30d n": b.get("n_30d", 0),
+            }
+        )
+    bdf = pd.DataFrame(rows)
     st.dataframe(
         bdf,
         use_container_width=True,
@@ -237,17 +222,44 @@ if board:
             "7d %": st.column_config.NumberColumn(format="%+.2f%%"),
             "14d %": st.column_config.NumberColumn(format="%+.2f%%"),
             "30d %": st.column_config.NumberColumn(format="%+.2f%%"),
+            "24h n": st.column_config.NumberColumn(format="%d"),
+            "7d n": st.column_config.NumberColumn(format="%d"),
+            "14d n": st.column_config.NumberColumn(format="%d"),
+            "30d n": st.column_config.NumberColumn(format="%d"),
         },
     )
+    try:
+        counts = horizon_status_counts(window=lb_window)
+        parts = []
+        for h in ("24h", "7d", "14d", "30d"):
+            c = counts.get(h, {})
+            parts.append(
+                f"{h}: {c.get('resolved', 0)}r / {c.get('missing', 0)}m / {c.get('pending', 0)}p"
+            )
+        st.markdown(
+            f'<p style="color:{C_MUTED};font-size:13px;">'
+            f"Window={lb_window} · % use resolved only · "
+            + " · ".join(parts)
+            + "</p>",
+            unsafe_allow_html=True,
+        )
+    except Exception:
+        pass
 else:
     st.info("Leaderboard empty — log headlines from the News Feed first.")
 
 st.markdown('<div class="section-hdr">SOURCE DRILL-DOWN</div>', unsafe_allow_html=True)
 
 source_names = [b["source"] for b in board] if board else []
+source_id_map = {b["source"]: b.get("source_id") for b in board} if board else {}
 if source_names:
     chosen = st.selectbox("Source", options=source_names)
-    detail = headlines_for_source(chosen, limit=80)
+    detail = headlines_for_source(
+        chosen,
+        limit=80,
+        source_id=source_id_map.get(chosen),
+        window=lb_window,
+    )
     if detail:
         ddf = pd.DataFrame(detail)
         cols = [
@@ -299,12 +311,13 @@ if source_names:
             },
         )
     else:
-        st.caption("No rows for this source.")
+        st.markdown(
+            f'<p style="color:{C_MUTED};font-size:13px;">'
+            f"No rows for this source in the selected window.</p>",
+            unsafe_allow_html=True,
+        )
 else:
-    st.caption("No sources available yet.")
-
-st.markdown(
-    f'<p style="font-size:10px;color:{C_MUTED};margin-top:24px;text-align:center;">'
-    f"SHILL TRACKER · data from shill_tracker.db · horizons resolve after windows elapse</p>",
-    unsafe_allow_html=True,
-)
+    st.markdown(
+        f'<p style="color:{C_MUTED};font-size:13px;">No sources available yet.</p>',
+        unsafe_allow_html=True,
+    )
