@@ -34,3 +34,7 @@ backup_*/
 .trends_cache.json
 backups/
 shill_filter_search.txt
+
+# Local generated files
+.cache_sentiment/
+defillama_probe_report.json
