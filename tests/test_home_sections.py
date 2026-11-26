@@ -304,7 +304,7 @@ def test_calendar_current_week_gdp_in_uk_time_with_links(monkeypatch):
     assert "26 Oct – 1 Nov" in t
     assert "Thursday 29 Oct" in t and "12:30 GMT" in t and "(08:30 EDT)" in t and "US GDP" in t
     assert "Employment" not in t.split("Official sources")[0]            # jobs report is next week, ECI excluded
-    assert "https://www.bea.gov/news/schedule" in cal and "https://www.bls.gov/schedule/news_release/" in cal
+    assert "https://www.bea.gov/news/schedule" in cal and "Official sources" not in cal   # the GDP event's own source link; footer list removed
     assert calls["bls"] == 1 and calls["bea"] == 1                       # one call per source (single year)
 
 

@@ -616,7 +616,7 @@ def test_render_groups_by_day_marks_today_shows_et_brackets_and_bigger_fonts():
 
 
 def test_every_registered_source_has_an_official_link_and_label():
-    assert {s.key for s in hc.EXTRA_SOURCES} == {"FOMC", "FEDCAL", "UST", "CENSUS", "ONS", "BOE", "ECB", "CRYPTO_PAGES", "ETH_BLOG", "ETH_PM", "BTC_CORE", "CMC"}
+    assert {s.key for s in hc.EXTRA_SOURCES} == {"FOMC", "FEDCAL", "UST", "CENSUS", "ONS", "BOE", "ECB", "CRYPTO_PAGES", "ETH_BLOG", "ETH_PM", "BTC_CORE", "CMC", "IPO"}
     assert all(s.link.startswith("https://") and s.label and s.category in hc.CATEGORIES for s in hc.EXTRA_SOURCES)
     assert hc.SOURCE_LINKS["BLS"].startswith("https://www.bls.gov") and hc.SOURCE_LINKS["BEA"] == hc.BEA_PAGE_URL
 
@@ -735,5 +735,5 @@ def test_render_marks_past_events_and_no_longer_claims_they_drop_off():
     cal = build([_h("Past release", start=datetime(2026, 11, 17, 13, 30, tzinfo=UTC)),
                  _h("Coming release", start=datetime(2026, 11, 19, 13, 30, tzinfo=UTC))], now)
     html = hc.render_week_html(cal, PALETTE, "#A0A0A0", now, specs=[])
-    assert html.count(">PAST<") == 1 and "opacity:.55" in html
+    assert html.count(">PAST<") == 1 and "opacity" not in html          # marked PAST, but no longer greyed out (white text)
     assert "drop off" not in html

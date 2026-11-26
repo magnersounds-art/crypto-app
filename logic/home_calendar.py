@@ -66,10 +66,17 @@ TREASURY_AUCTIONS_API = ("https://api.fiscaldata.treasury.gov/services/api/fisca
                          "upcoming_auctions")
 TREASURY_AUCTIONS_PAGE = "https://www.treasurydirect.gov/auctions/upcoming/"
 CENSUS_URL = "https://www.census.gov/economic-indicators/calendar-listview.html"
-ONS_JSON_URL = "https://www.ons.gov.uk/releasecalendar/data?release-type=type-upcoming&size=100"
+# The old /releasecalendar/data endpoint was retired by ONS (HTTP 404); its replacement is the ONS search API
+# (see developer.ons.gov.uk/retirement/aggregatedsearch). Parameters: limit, offset, fromDate, toDate (YYYY-MM-DD).
+ONS_JSON_URL = "https://api.beta.ons.gov.uk/v1/search/releases"
 ONS_PAGE_URL = "https://www.ons.gov.uk/releasecalendar"
 BOE_MPC_URL = "https://www.bankofengland.co.uk/monetary-policy/upcoming-mpc-dates"
 ECB_MPC_URL = "https://www.ecb.europa.eu/press/calendars/mgcgc/html/index.en.html"
+# Nasdaq IPO calendar (monthly JSON behind nasdaq.com/market-activity/ipos). Nasdaq states its expected IPO dates are
+# estimates, not official: they are shown as UNCONFIRMED, and an expected PRICING date is never presented as the first trade.
+IPO_API_URL = "https://api.nasdaq.com/api/ipo/calendar"
+IPO_PAGE_URL = "https://www.nasdaq.com/market-activity/ipos"
+IPO_MIN_USD = 100_000_000          # "significant" = at least ~$100M raised; smaller or unvalued deals are omitted
 ETH_BLOG_FEED = "https://blog.ethereum.org/feed.xml"
 # state=all: an agenda issue is closed after its call, and a call earlier this week must still be shown (as PAST)
 ETH_PM_ISSUES = "https://api.github.com/repos/ethereum/pm/issues?state=all&per_page=60"
@@ -94,7 +101,8 @@ USER_AGENT = os.getenv("HOME_CALENDAR_USER_AGENT",
 
 HIGH, MEDIUM, LOW = "HIGH", "MEDIUM", "LOW"
 IMPORTANCE_RANK = {HIGH: 0, MEDIUM: 1, LOW: 2}
-CATEGORIES = ("US", "UK", "EU", "CRYPTO")
+CATEGORIES = ("US", "UK", "EU", "CRYPTO", "IPO")
+IPO_CATEGORY_LABEL = "STOCK MARKET — IPOs & Major Listings"
 
 # BLS names we want. Matching "<name> for <period>" exactly keeps "Employment Situation of Veterans",
 # "Employment Cost Index", "Real Earnings", JOLTS etc. out.
@@ -180,6 +188,18 @@ def _get(url, http_get=None, *, params=None, headers=None):
     r = getter(url, **kw)
     r.raise_for_status()
     return r
+
+
+def _json_body(r):
+    """Parse a JSON response, tolerating a UTF-8 byte-order mark (the Fed's calendar.json starts with one, which
+    makes response.json() / json.loads() raise 'Unexpected UTF-8 BOM')."""
+    raw = getattr(r, "content", None)
+    if isinstance(raw, (bytes, bytearray)) and raw:
+        return json.loads(bytes(raw).decode("utf-8-sig"))
+    text = getattr(r, "text", None)
+    if isinstance(text, str) and text:
+        return json.loads(text.lstrip("\ufeff"))
+    return r.json()
 
 
 # ── event model ───────────────────────────────────────────────────────────────
@@ -275,6 +295,9 @@ def rate_importance(ev) -> str:
     LOW: smaller conferences, minor announcements, community events, housing/trade, other auctions."""
     kind, cat = ev.get("kind", ""), ev.get("category", "US")
     title = ev.get("title", "")
+    if cat == "IPO":                                          # by size of the raise
+        v = ev.get("value_usd") or 0
+        return HIGH if v >= 1_000_000_000 else MEDIUM if v >= 500_000_000 else LOW
     if cat != "CRYPTO":
         if kind in ("FOMC", "RATE_DECISION", "CPI"):
             return HIGH
@@ -366,7 +389,7 @@ def _start_date(ev) -> date:
     return ev["uk_date"] if ev.get("uk_date") else ev["event_date"]
 
 
-_TITLE_KEYED_KINDS = {"TREASURY_AUCTION", "FED_SPEECH", "HOUSING", "DEV_CALL", "TRADE"}
+_TITLE_KEYED_KINDS = {"TREASURY_AUCTION", "FED_SPEECH", "HOUSING", "DEV_CALL", "TRADE", "IPO"}
 
 
 def _is_duplicate(a, b) -> bool:
@@ -704,7 +727,7 @@ def parse_fed_calendar_json(data):
 
 
 def fetch_fed_speech_events(http_get=None):
-    return _guarded("FEDCAL", lambda: parse_fed_calendar_json(_get(FED_CAL_JSON_URL, http_get).json()))
+    return _guarded("FEDCAL", lambda: parse_fed_calendar_json(_json_body(_get(FED_CAL_JSON_URL, http_get))))
 
 
 # ── US Treasury auctions (FiscalData "upcoming auctions") ─────────────────────
@@ -799,21 +822,25 @@ _ONS_WANTED = [
 
 
 def parse_ons_json(data):
-    """ONS release calendar JSON: result.results[].description {title, releaseDate (ISO, UTC), cancelled,
-    finalised, provisionalDate}. Non-finalised releases are shown as UNCONFIRMED date-only."""
+    """ONS release calendar JSON. Current API (api.beta.ons.gov.uk/v1/search/releases): releases[] with title, uri,
+    release_date (ISO, UTC) and description {cancelled, finalised}. The retired layout (result.results[].description
+    {title, releaseDate}) is still read. Non-finalised releases are shown as UNCONFIRMED date-only."""
     res = None
     if isinstance(data, dict):
-        res = (data.get("result") or {}).get("results") if isinstance(data.get("result"), dict) else data.get("results")
+        if isinstance(data.get("releases"), list):
+            res = data["releases"]
+        else:
+            res = (data.get("result") or {}).get("results") if isinstance(data.get("result"), dict) else data.get("results")
     if not isinstance(res, list):
         raise SourceUnavailable("ONS release calendar has an unexpected format")
     out, seen = [], set()
     for it in res:
-        desc = it.get("description") or {}
-        title = str(desc.get("title") or "").strip()
-        if desc.get("cancelled"):
+        desc = it.get("description") if isinstance(it.get("description"), dict) else {}
+        title = str(it.get("title") or desc.get("title") or "").strip()
+        if desc.get("cancelled") or it.get("cancelled"):
             continue
         hit = next(((k, t) for rx, k, t in _ONS_WANTED if rx.search(title)), None)
-        parsed = _parse_iso(desc.get("releaseDate"))
+        parsed = _parse_iso(it.get("release_date") or desc.get("releaseDate"))
         if not hit or not parsed:
             continue
         kind, nice = hit
@@ -836,8 +863,10 @@ def parse_ons_json(data):
 
 def fetch_ons_events(http_get=None):
     def run():
-        events = parse_ons_json(_get(ONS_JSON_URL, http_get, headers={"Accept": "application/json"}).json())
-        return events
+        # From Monday of the current UK week (so releases already out this week stay, as PAST) for three weeks.
+        monday = week_bounds(datetime.now(timezone.utc))[0]
+        params = {"fromDate": str(monday), "toDate": str(monday + timedelta(days=20)), "limit": "100"}
+        return parse_ons_json(_get(ONS_JSON_URL, http_get, params=params, headers={"Accept": "application/json"}).json())
     return _guarded("ONS", run)
 
 
@@ -892,6 +921,11 @@ def fetch_boe_events(http_get=None):
 _ECB_DATE_RE = re.compile(r"(\d{1,2})(?:\s*[/\-–]\s*(\d{1,2}))?\s+" + _MONTH_RX + r"\s+(20\d\d)", re.I)
 
 
+# The current ECB page lists "dd/mm/yyyy" followed by a description such as
+# "Governing Council of the ECB: monetary policy meeting in Frankfurt (Day 2), followed by press conference".
+_ECB_NUM_DATE_RE = re.compile(r"(?<!\d)(\d{2})/(\d{2})/(20\d\d)(?!\d)")
+
+
 def parse_ecb_calendar(html: str):
     """ECB Governing Council calendar: entries naming a 'monetary policy meeting' with a date or a
     'd1/d2 Month YYYY' range; the decision is on the last day. Standing 14:15 CET/CEST applied (flagged)."""
@@ -914,6 +948,28 @@ def parse_ecb_calendar(html: str):
         except (ValueError, TypeError):
             continue
         if d in seen:
+            continue
+        seen.add(d)
+        out.append(_standard_time_event("EU_RATE", "RATE_DECISION", "ECB interest-rate decision", d, "ECB", ECB_MPC_URL,
+                                        detail="monetary policy decision, then press conference", category="EU"))
+    # Numeric-date layout, read as text so it does not depend on the markup. The decision is on the "(Day 2) ... followed
+    # by press conference" day; "(Day 1)" is skipped. A monetary meeting with no day marker is kept unless the next
+    # day is a Day 2 (then it is the first day).
+    text = soup.get_text("\n")
+    hits = list(_ECB_NUM_DATE_RE.finditer(text))
+    cand: dict[date, str] = {}
+    for i, m in enumerate(hits):
+        desc = re.sub(r"\s+", " ", text[m.end(): hits[i + 1].start() if i + 1 < len(hits) else m.end() + 300])[:300]
+        if not re.search(r"monetary policy meeting", desc, re.I) or re.search(r"non-monetary", desc, re.I):
+            continue
+        try:
+            d = date(int(m.group(3)), int(m.group(2)), int(m.group(1)))
+        except ValueError:
+            continue
+        cand[d] = ("day1" if re.search(r"\(Day 1\)|first day|1st day", desc, re.I) else
+                   "day2" if re.search(r"\(Day 2\)|followed by press conference|second day|2nd day", desc, re.I) else "single")
+    for d, kind in sorted(cand.items()):
+        if kind == "day1" or d in seen or (kind == "single" and cand.get(d + timedelta(days=1)) == "day2"):
             continue
         seen.add(d)
         out.append(_standard_time_event("EU_RATE", "RATE_DECISION", "ECB interest-rate decision", d, "ECB", ECB_MPC_URL,
@@ -1187,6 +1243,89 @@ def fetch_coinmarketcal_events(http_get=None):
     return _guarded("CMC", run)
 
 
+# ── Stock market: IPOs & major listings (Nasdaq IPO calendar) ────────────────
+def _us_date(s) -> date | None:
+    s = str(s or "").strip()
+    for fmt in ("%m/%d/%Y", "%Y-%m-%d"):
+        try:
+            return datetime.strptime(s[:10] if fmt == "%Y-%m-%d" else s, fmt).date()
+        except ValueError:
+            continue
+    return None
+
+
+def _usd(s) -> float | None:
+    """'$1,500,000,000' -> 1.5e9 ; '$20.00-$24.00' -> 24.0 (top of the range); '' -> None."""
+    nums = re.findall(r"\d[\d,]*\.?\d*", str(s or ""))
+    vals = [float(n.replace(",", "")) for n in nums if n.replace(",", "").replace(".", "")]
+    return max(vals) if vals else None
+
+
+def _ipo_event(row, status):
+    name = str(row.get("companyName") or "").strip()
+    d = _us_date(row.get("expectedPriceDate") if status == "upcoming" else row.get("pricedDate"))
+    value = _usd(row.get("dollarValueOfSharesOffered"))
+    if value is None:                                           # fall back to price x shares, else the deal is unvalued
+        price, shares = _usd(row.get("proposedSharePrice")), _usd(row.get("sharesOffered"))
+        value = price * shares if price and shares else None
+    if not name or d is None or value is None or value < IPO_MIN_USD:
+        return None                                             # no company / no date / not significant: omit, never guess
+    bits = [str(row.get("proposedTickerSymbol") or "").strip(), str(row.get("proposedExchange") or "").strip(),
+            f"≈${value / 1e6:,.0f}M raise"]
+    if status == "upcoming":
+        title, confirmed = f"{name} IPO — expected pricing", False
+        desc = ("Expected pricing date, estimated from the company's filings (not official). US IPOs usually start "
+                "trading the morning after pricing; the first trade date is not confirmed by the source.")
+    else:
+        title, confirmed = f"{name} IPO priced", True
+        desc = "The offer priced on this date; shares normally begin trading on the next trading day."
+    return _dated_event("IPO", title, d, "Nasdaq IPO calendar", IPO_PAGE_URL, detail=" · ".join(b for b in bits if b),
+                        category="IPO", confirmed=confirmed, description=desc, source_type="aggregator", value_usd=value)
+
+
+def parse_ipo_calendar(data):
+    """Nasdaq monthly IPO calendar: data.upcoming.upcomingTable.rows (expectedPriceDate) and data.priced.rows
+    (pricedDate). Filed / withdrawn deals have no listing date and are ignored."""
+    d = data.get("data") if isinstance(data, dict) else None
+    if not isinstance(d, dict) or not ("upcoming" in d or "priced" in d):
+        raise SourceUnavailable("IPO calendar feed has an unexpected format")
+    up = d.get("upcoming") if isinstance(d.get("upcoming"), dict) else {}
+    pr = d.get("priced") if isinstance(d.get("priced"), dict) else {}
+    upcoming = (up.get("upcomingTable") or up).get("rows") if isinstance(up.get("upcomingTable") or up, dict) else None
+    out = []
+    for rows, status in ((upcoming, "upcoming"), (pr.get("rows"), "priced")):
+        for row in rows if isinstance(rows, list) else []:
+            ev = _ipo_event(row, status) if isinstance(row, dict) else None
+            if ev:
+                out.append(ev)
+    return out
+
+
+def fetch_ipo_events(http_get=None):
+    def run():
+        monday = week_bounds(datetime.now(timezone.utc))[0]
+        last = monday + timedelta(days=20)
+        months = [(monday.year, monday.month)] + ([(last.year, last.month)] if (last.year, last.month) != (monday.year, monday.month) else [])
+        events, failures, loaded = [], [], 0
+        for y, m in months:                                      # one month failing must not hide the other
+            try:
+                r = _get(IPO_API_URL, http_get, params={"date": f"{y:04d}-{m:02d}"},
+                         headers={"Accept": "application/json, text/plain, */*", "Origin": "https://www.nasdaq.com",
+                                  "Referer": IPO_PAGE_URL})
+                events += parse_ipo_calendar(r.json())
+                loaded += 1
+            except Exception as exc:                             # noqa: BLE001
+                failures.append(exc)
+        if not loaded:
+            raise SourceUnavailable(f"Nasdaq IPO calendar could not be loaded ({type(failures[0]).__name__})")
+        return events
+    return _guarded("IPO", run)
+
+
+def _ipo_enabled() -> bool:
+    return os.getenv("CALENDAR_IPO", "1").strip() != "0"         # CALENDAR_IPO=0 switches the IPO source off
+
+
 # ── source registry ───────────────────────────────────────────────────────────
 @dataclass
 class SourceSpec:
@@ -1213,6 +1352,7 @@ EXTRA_SOURCES = [
     SourceSpec("BTC_CORE", "Bitcoin Core", "CRYPTO", fetch_bitcoin_core_events, "https://github.com/bitcoin/bitcoin/milestones"),
     SourceSpec("CMC", "CoinMarketCal (aggregator)", "CRYPTO", fetch_coinmarketcal_events, "https://coinmarketcal.com/",
                enabled=_cmc_enabled, aggregator=True),
+    SourceSpec("IPO", "Nasdaq IPO calendar", "IPO", fetch_ipo_events, IPO_PAGE_URL, enabled=_ipo_enabled, aggregator=True),
 ]
 SOURCES_BY_KEY = {s.key: s for s in EXTRA_SOURCES}
 
@@ -1414,7 +1554,8 @@ def adapt_legacy_week_calendar(week_cal):
 
 # ── rendering (pure HTML string; the page passes its palette so styling stays consistent) ──
 _IMP_COLOURS = {HIGH: "red", MEDIUM: "gold", LOW: None}
-_CAT_COLOURS = {"US": "cyan", "UK": "purple", "EU": "blue", "CRYPTO": "green"}
+_CAT_COLOURS = {"US": "cyan", "UK": "purple", "EU": "blue", "CRYPTO": "green", "IPO": "pink"}
+_CAT_LABELS = {"IPO": IPO_CATEGORY_LABEL}
 
 
 def _colour(C, name, fallback="#9AA0A6"):
@@ -1431,13 +1572,12 @@ def _event_html(ev, C, subtle):
     cat_c = _colour(C, _CAT_COLOURS.get(ev["category"]))
     compact = ev["importance"] == LOW
     past = bool(ev.get("past"))
-    fade = "opacity:.55;" if past else ""
     past_tag = (f'<span style="font-size:13px;font-weight:700;color:{subtle};border:1px solid {subtle}66;'
                 f'border-radius:3px;padding:0 6px;">PAST</span>' if past else "")
     badge = (f'<span style="font-size:13px;font-weight:700;letter-spacing:.06em;color:{imp_c};border:1px solid {imp_c};'
              f'border-radius:3px;padding:1px 7px;">{ev["importance"]}</span>')
     chip = (f'<span style="font-size:13px;font-weight:700;color:{cat_c};border:1px solid {cat_c}66;border-radius:3px;'
-            f'padding:1px 7px;">{esc(ev["category"])}</span>')
+            f'padding:1px 7px;">{esc(_CAT_LABELS.get(ev["category"], ev["category"]))}</span>')
     status = ('<span style="font-size:13px;font-weight:700;color:%s;">✔ CONFIRMED</span>' % C["green"]
               if ev["confirmed"] else
               '<span style="font-size:13px;font-weight:700;color:%s;border:1px dashed %s;border-radius:3px;padding:0 6px;">'
@@ -1445,18 +1585,18 @@ def _event_html(ev, C, subtle):
     when = esc(ev["time_label"])
     if ev.get("end_date"):
         when += f' · {esc(ev["date_label"])}'
-    et = f' <span style="font-size:16px;color:{subtle};">({esc(ev["et_time"])} {esc(ev["et_tz"])})</span>' if ev["et_time"] else ""
+    et = f' <span style="font-size:16px;color:{C["white"]};">({esc(ev["et_time"])} {esc(ev["et_tz"])})</span>' if ev["et_time"] else ""
     std = f' <span title="Publisher\'s standard release time" style="font-size:13px;color:{subtle};">std</span>' if ev.get("time_note") == "standard" else ""
     src = ev["source"] + (" (aggregator)" if ev.get("source_type") == "aggregator" else "")
     link = (f'<a href="{_safe_url(ev["url"])}" target="_blank" rel="noopener" style="color:{C["cyan"]};font-size:{15 if compact else 16}px;'
             f'font-weight:700;text-decoration:underline;white-space:nowrap;">Source: {esc(src)} ↗</a>')
     detail = f' <span style="font-size:{16 if compact else 17}px;color:{subtle};font-weight:400;">{esc(ev["detail"])}</span>' if ev["detail"] else ""
     title = f'<span style="font-size:{17 if compact else 20}px;font-weight:700;color:{C["white"]};">{esc(ev["title"])}</span>{detail}'
-    time_s = f'<span style="font-size:{16 if compact else 18}px;font-weight:700;color:{C["cyan"]};">{when}</span>{et}{std}'
+    time_s = f'<span style="font-size:{16 if compact else 18}px;font-weight:700;color:{C["white"]};">{when}</span>{et}{std}'
     loc = f'<span style="font-size:16px;color:{subtle};">📍 {esc(ev["location"])}</span>' if ev.get("location") else ""
     if compact:
         return (f'<div style="border-left:3px solid {imp_c};padding:6px 12px;margin:5px 0;display:flex;flex-wrap:wrap;'
-                f'gap:4px 12px;align-items:center;{fade}">{badge}{chip}{title}{time_s}{past_tag}{loc}'
+                f'gap:4px 12px;align-items:center;">{badge}{chip}{title}{time_s}{past_tag}{loc}'
                 f'{status if not ev["confirmed"] else ""}{link}</div>')
     desc = (f'<div style="font-size:16px;line-height:1.5;color:#D0D0D0;margin-top:5px;">{esc(ev["description"])}</div>'
             if ev.get("description") else "")
@@ -1464,7 +1604,7 @@ def _event_html(ev, C, subtle):
           if ev.get("markets") else "")
     also = (f'<span style="font-size:14px;color:{subtle};">also listed by {esc(", ".join(ev["also_listed_by"]))}</span>'
             if ev.get("also_listed_by") else "")
-    return (f'<div style="border-left:4px solid {imp_c};background:#0d0d0d;border-radius:0 4px 4px 0;padding:10px 14px;margin:8px 0;{fade}">'
+    return (f'<div style="border-left:4px solid {imp_c};background:#0d0d0d;border-radius:0 4px 4px 0;padding:10px 14px;margin:8px 0;">'
             f'<div style="display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;">{badge}{chip}{title}</div>'
             f'<div style="display:flex;flex-wrap:wrap;gap:4px 16px;align-items:baseline;margin-top:6px;">{time_s}{past_tag}{loc}{status}</div>'
             f'{desc}'
@@ -1472,15 +1612,12 @@ def _event_html(ev, C, subtle):
 
 
 def render_week_html(week_cal, C, subtle, now: datetime | None = None, specs=None) -> str:
-    """HTML for the calendar card body: legend, events grouped by day, unavailable-source notice, source links."""
+    """HTML for the calendar card body: events grouped by day and an unavailable-source notice. (`specs` is accepted for
+    backwards compatibility; the Official-sources footer and legend were removed. Each event keeps its own source link.)"""
     esc = _html.escape
     now = now or datetime.now(timezone.utc)
     today = now.astimezone(UK).date()
     specs = enabled_sources() if specs is None else specs
-    legend = (f'<div style="font-size:14px;color:{subtle};padding-bottom:6px;border-bottom:1px solid {C["border"]};">'
-              f'<span style="color:{C["red"]};">● HIGH</span> &nbsp;<span style="color:{C["gold"]};">● MEDIUM</span> &nbsp;'
-              f'<span style="color:#9AA0A6;">● LOW</span> &nbsp;|&nbsp; <span style="color:{C["green"]};">✔ confirmed</span> &nbsp;'
-              f'<span style="color:{C["orange"]};">◌ unconfirmed date</span> &nbsp;|&nbsp; std = publisher\'s standard release time</div>')
     body, current = "", None
     for ev in week_cal["events"]:
         if ev["uk_date"] != current:
@@ -1493,17 +1630,10 @@ def render_week_html(week_cal, C, subtle, now: datetime | None = None, specs=Non
     if not body:
         body = (f'<div style="color:{subtle};font-size:17px;padding:10px 0;">No tracked economic or crypto events are scheduled this week.</div>'
                 if week_cal["complete"] else
-                f'<div style="color:{C["orange"]};font-size:17px;padding:10px 0;">Could not confirm this week\'s schedule — '
-                f'see the official sources below.</div>')
+                f'<div style="color:{C["orange"]};font-size:17px;padding:10px 0;">Could not confirm this week\'s schedule.</div>')
     warn = ""
     if week_cal["errors"]:
         warn = (f'<div style="color:{C["orange"]};font-size:15px;padding-top:8px;">⚠ Unavailable right now: '
                 f'{esc(", ".join(week_cal["errors"]))} — events from these sources may be missing above.</div>')
-    links = [("BLS", SOURCE_LINKS["BLS"]), ("BEA", SOURCE_LINKS["BEA"])] + [(s.label, s.link) for s in specs]
-    src = " · ".join(f'<a href="{_safe_url(u)}" target="_blank" rel="noopener" style="color:{C["cyan"]};text-decoration:underline;">{esc(n)}</a>'
-                     for n, u in links)
-    foot = (f'<div style="color:{subtle};font-size:15px;line-height:1.6;padding-top:10px;border-top:1px solid {C["border"]};margin-top:10px;">'
-            f'Official sources: {src}<br>Times in UK local time (GMT/BST); US Eastern in brackets for US releases. '
-            f'Events that have already happened stay visible, dimmed and marked PAST, until the week ends.</div>')
-    return (f'<div class="mc" style="text-align:left;font-size:17px;">{legend}'
-            f'<div style="max-height:760px;overflow-y:auto;padding-right:6px;">{body}</div>{warn}{foot}</div>')
+    return (f'<div class="mc" style="text-align:left;font-size:17px;">'
+            f'<div style="max-height:760px;overflow-y:auto;padding-right:6px;">{body}</div>{warn}</div>')
