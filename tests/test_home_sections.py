@@ -169,7 +169,7 @@ def _movers(html):
 # ── seven-category Market Overview ────────────────────────────────────────────
 def test_seven_categories_render_in_order_with_exact_headings(monkeypatch):
     html, _ = _run(monkeypatch, trending=TRENDING)
-    heads = [htmllib.unescape(h) for h in re.findall(r'class="cat-hdr">([^<]+)<', html)]
+    heads = [htmllib.unescape(h) for h in re.findall(r'class="mo-title">([^<]+)<', html)]
     assert heads == CATEGORY_TITLES
 
 
@@ -177,7 +177,7 @@ def test_app_py_entry_point_routes_home_to_the_new_layout(monkeypatch):
     """The path the browser takes: app.py -> st.navigation -> HOME page. Guards against a layout that exists
     in the file but is not what the application actually shows."""
     html, _ = _run(monkeypatch, trending=TRENDING, entry="app.py")
-    heads = [htmllib.unescape(h) for h in re.findall(r'class="cat-hdr">([^<]+)<', html)]
+    heads = [htmllib.unescape(h) for h in re.findall(r'class="mo-title">([^<]+)<', html)]
     assert heads == CATEGORY_TITLES
     assert html.count('class="mm"') == 3
     assert "% Major Coins Rising" not in html and "ETH / Stable Dom" not in html     # old 12-tile labels
@@ -393,5 +393,5 @@ def test_legacy_market_dict_without_new_keys_does_not_crash(monkeypatch):
     legacy = {k: v for k, v in MARKET.items() if k in ("fear_greed", "btc")}
     legacy["global"] = {"btc_dominance": 55.0, "total_mcap": "$3.00T", "mcap_change_24h": 1.2, "total_volume": "$98.4B"}
     html, _ = _run(monkeypatch, market=legacy)
-    heads = [htmllib.unescape(h) for h in re.findall(r'class="cat-hdr">([^<]+)<', html)]
+    heads = [htmllib.unescape(h) for h in re.findall(r'class="mo-title">([^<]+)<', html)]
     assert heads == CATEGORY_TITLES
