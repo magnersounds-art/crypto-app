@@ -1,5 +1,6 @@
 # PROJECT_MAP (auto-generated, edit by hand after)
 
+
 - 0_home.py: pages/0_Home.py | imports: alt_volume, defi_data, home_calendar, home_history, home_news_scoring, home_news_sources, home_overview, home_signals, market_data, period_metrics, rsi_data, scoring_engine, sentiment_score, sentiment_sources, support_resistance, trends_core | data: home_news_sources.csv, legacy_score_breakdown.csv, news_stories_log.csv, rss_active.csv
 - 1_News_Feed.py: NEWS:    All RSS articles clustered by category. Loads instantly — no API. | imports: market_data | data: rss_active.csv
 - 2_Sectors.py: TODO: describe
@@ -102,7 +103,6 @@ Wrote examples/example_output.json, example_input.json, example_output.json
 - tests/test_home_round2.py: Round-2 Home changes: Direction/Breadth cleanup, Market Cap & Dominance history, | imports: alt_volume, home_history, home_overview, support_resistance | data: a.json, h.json
 - tests/test_home_sections.py: test_home_sections.py — the Home page, end to end (real 0_home.py, headless, net | imports: home_calendar, market_data, trends_core
 - tests/test_home_signals.py: test_home_signals.py — logic/home_signals.py (no network). | imports: home_signals, trends_core | data: state.json
-- tests/test_home_titles.py: test_home_titles.py — Market Overview tile colours on the Home page. | imports: market_data
 - tests/test_mo_lazy_gate.py: Prove RSI/sentiment are not required to build overview categories. | imports: home_overview
 - tests/test_period_metrics.py: TODO: describe | imports: home_overview, period_metrics
 - tests/test_phase2.py: Phase 2 tests: trade VP, order book, market_store, binance_gate rate-limit logic | imports: binance_gate, market_store, sr_analysis | data: .db
@@ -119,4 +119,4 @@ Wrote examples/example_output.json, example_input.json, example_output.json
 - trends_core.py: trends_core.py — the ONE route to Google Trends for the whole app (no Streamlit  | data: .trends_state.json, crypto_app_trends_state.json
 - trends_ui.py: trends_ui.py — the Google Trends panel shared by the Crypto Scanner and the Meme | imports: trends_core
 
-Possible dead code: 93 items (run `vulture .` to see them)
+Possible dead code: 92 items (run `vulture .` to see them)

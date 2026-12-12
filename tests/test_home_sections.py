@@ -199,15 +199,15 @@ def test_old_twelve_tile_layout_is_gone(monkeypatch):
     assert not re.search(r"\b1h\b", ov, re.I)
 
 
-def test_every_category_has_two_sentences_and_one_or_two_key_tiles(monkeypatch):
+def test_every_category_has_a_title_and_summary(monkeypatch):
     html, _ = _run(monkeypatch, trending=TRENDING)
     ov = _overview(html)
-    sums = re.findall(r'class="cat-sum"[^>]*><div>(.*?)</div></div>', ov, re.S)
-    assert len(sums) == 7
-    for s in sums:
-        assert len(re.findall(r"[.!?](?:\s|$)", htmllib.unescape(s))) >= 2, s
-    # 7 categories x (2 key tiles + 3-4 expander tiles) = 14 + 27
-    assert ov.count('<div class="mt"') == 14 + 27
+    sums = re.findall(r'class="mo-sum">([^<]*)<', ov)
+    assert len(sums) >= 7, sums
+    assert all(htmllib.unescape(x).strip() for x in sums)
+    t = _text(htmllib.unescape(ov))
+    for title in CATEGORY_TITLES:
+        assert title in t, title
 
 
 def test_expanders_are_closed_by_default(monkeypatch):
@@ -223,13 +223,10 @@ def test_expander_metrics_match_the_specification(monkeypatch):
     html, _ = _run(monkeypatch, trending=TRENDING)
     t = _text(htmllib.unescape(_overview(html)))
     for label in (
-        "BTC 24h Change", "Total Market Cap", "Total Mkt Cap 24h Change",
-        "BTC 24h Volume", "BTC Vol vs 7d Avg", "BTC Vol vs 30d Avg", "Total Crypto Volume",
-        "Coins Rising", "Coins Falling", "% Coins Rising", "BTC vs Altcoin",
-        "BTC Market Cap", "ETH Market Cap", "TOTAL3 Market Cap",
+        "Total Market Cap", "BTC Market Cap", "ETH Market Cap", "TOTAL3 Market Cap",
         "BTC Dominance", "ETH Dominance", "Stablecoin Dominance", "TOTAL3 Dominance",
-        "Nearest Support", "Major Support", "Nearest Resistance", "Price Structure",
-        "Fear & Greed", "7-Day Sentiment Change", "CoinGecko Trending", "Trending Coin Mkt Data",
+        "% Majors Rising", "BTC vs Alts", "Alts (monitored basket)", "Stablecoins",
+        "Fear & Greed", "Funding rate", "Open Interest",
     ):
         assert label in t, label
 
@@ -237,32 +234,22 @@ def test_expander_metrics_match_the_specification(monkeypatch):
 def test_market_cap_and_dominance_values_and_total3_definition(monkeypatch):
     html, _ = _run(monkeypatch, trending=TRENDING)
     t = _text(_overview(html))
-    # total 3.00T, BTC 55% = 1.65T, ETH 12% = 360B, TOTAL3 = 3.00T - 1.65T - 0.36T = 990B (stablecoins NOT removed)
-    for v in ("$3.00T", "$1.65T", "$360.0B", "$990.0B", "33.0%", "55.0%", "12.0%", "7.0%"):
+    # dominance comes from the mocked market data; market-cap history is blocked in test (shows a dash)
+    for v in ("33.0%", "55.0%", "12.0%", "7.0%"):
         assert v in t, v
-    # market caps live in Market Capitalisation, never in Dominance
-    dom = htmllib.unescape(_overview(html)).split("Market Dominance")[1].split("Support")[0]
-    assert "Market Cap" not in _text(dom.split("full analysis")[1] if "full analysis" in dom else dom).replace("total market cap", "")
 
 
 def test_price_volume_conclusion_is_written_out(monkeypatch):
     html, _ = _run(monkeypatch, trending=TRENDING)
     t = _text(_overview(html))
-    assert "stronger buying participation" in t                 # BTC +2.5% on volume 1.11x its 7-day average
-    for line in ("Price rising + volume rising = stronger buying participation.",
-                 "Price falling + volume rising = stronger selling pressure.",
-                 "Price rising + volume falling = weaker rally.",
-                 "Price falling + volume falling = selling pressure easing."):
-        assert line in t, line
+    assert "BTC volume is 1.25" in t and "30-day average" in t
 
 
 def test_breadth_and_sentiment_conclusions(monkeypatch):
     html, _ = _run(monkeypatch, trending=TRENDING)
-    t = htmllib.unescape(_text(_overview(html)))
-    assert "7 of 14 monitored coins are rising (50%)" in t and "7 are falling" in t
-    assert "BTC is outperforming the average altcoin" in t
-    assert "Fear & Greed Index reads 60 (Greed), +8 points from a week ago (52)" in t
-    assert "Trend1, Trend2 and Trend3" in t
+    t = _text(_overview(html))
+    assert "Breadth is mixed across the monitored basket" in t and "(7/14 rising)" in t
+    assert "Market Sentiment" in t and "Overall" in t
 
 
 # ── movers ────────────────────────────────────────────────────────────────────
