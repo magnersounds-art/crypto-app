@@ -65,15 +65,31 @@ def _pct(c, field="price_change_percentage_24h") -> Optional[float]:
     return None
 
 
+def _num(v):
+    """'$9,255,555,010' / 9.2e9 / None -> float or None."""
+    if isinstance(v, (int, float)) and v == v:
+        return float(v)
+    if isinstance(v, str):
+        try:
+            return float(v.replace("$", "").replace(",", "").strip())
+        except ValueError:
+            return None
+    return None
+
+
 def trending_rows(coins_json, n=7):
     out = []
     for item in (coins_json or [])[:n]:
         c = item.get("item") or {}
+        d = c.get("data") if isinstance(c.get("data"), dict) else {}
+        chg = d.get("price_change_percentage_24h")
+        if isinstance(chg, dict):
+            chg = chg.get("usd")
         out.append({
             "name": c.get("name") or "?",
             "symbol": str(c.get("symbol") or "").upper(),
-            "change": None,
-            "mcap": (c.get("data") or {}).get("market_cap") if isinstance(c.get("data"), dict) else None,
+            "change": _num(chg),
+            "mcap": _num(d.get("market_cap")),
             "score": c.get("score"),
         })
     return out
