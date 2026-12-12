@@ -300,7 +300,7 @@ def test_three_equal_movers_sections_titles_and_content(monkeypatch):
 def test_trending_unavailable_is_explained(monkeypatch):
     html, calls = _run(monkeypatch)
     assert "Trending unavailable" in _text(html)
-    assert "CoinGecko trending coins are unavailable" in _text(_overview(html))
+    assert "CoinGecko did not respond" in _text(html)
 
 
 # ── calendar ──────────────────────────────────────────────────────────────────
