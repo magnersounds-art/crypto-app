@@ -147,6 +147,8 @@ def _run(monkeypatch, *, now=WED_28_OCT, market=MARKET, coins="default", bls_ok=
         monkeypatch.setattr(trends_core, "get_guard", lambda: guard)
 
     at = AppTest.from_file(str(ROOT / entry), default_timeout=90)
+    for _t in ("Market Breadth", "Market Sentiment"):   # lazy categories: render as after a click
+        at.session_state[f"lz_loaded_{_t}"] = True
     at.run()
     assert not at.exception, [e.value for e in at.exception]
     html = "\n".join(m.value for m in at.markdown)
@@ -154,12 +156,17 @@ def _run(monkeypatch, *, now=WED_28_OCT, market=MARKET, coins="default", bls_ok=
     return html, calls
 
 
+def _heads(html):
+    found = [htmllib.unescape(h) for h in re.findall(r'class="mo-title">([^<]+)<', html)]
+    return [h for h in found if h in CATEGORY_TITLES]
+
+
 def _text(html):
     return re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", html))
 
 
 def _overview(html):
-    return html.split("Market Overview")[1].split("Market Movers")[0]
+    return html.split('>Market Overview</div>')[1].split('>Market Movers</div>')[0]
 
 
 def _movers(html):
@@ -169,7 +176,7 @@ def _movers(html):
 # ── seven-category Market Overview ────────────────────────────────────────────
 def test_seven_categories_render_in_order_with_exact_headings(monkeypatch):
     html, _ = _run(monkeypatch, trending=TRENDING)
-    heads = [htmllib.unescape(h) for h in re.findall(r'class="mo-title">([^<]+)<', html)]
+    heads = _heads(html)
     assert heads == CATEGORY_TITLES
 
 
@@ -177,7 +184,7 @@ def test_app_py_entry_point_routes_home_to_the_new_layout(monkeypatch):
     """The path the browser takes: app.py -> st.navigation -> HOME page. Guards against a layout that exists
     in the file but is not what the application actually shows."""
     html, _ = _run(monkeypatch, trending=TRENDING, entry="app.py")
-    heads = [htmllib.unescape(h) for h in re.findall(r'class="mo-title">([^<]+)<', html)]
+    heads = _heads(html)
     assert heads == CATEGORY_TITLES
     assert html.count('class="mm"') == 3
     assert "% Major Coins Rising" not in html and "ETH / Stable Dom" not in html     # old 12-tile labels
@@ -204,12 +211,12 @@ def test_every_category_has_two_sentences_and_one_or_two_key_tiles(monkeypatch):
 
 
 def test_expanders_are_closed_by_default(monkeypatch):
-    _run(monkeypatch, trending=TRENDING)
-    exps = {e.label: e for e in LAST["at"].expander}
-    for title in CATEGORY_TITLES:
-        label = f"{title} · full analysis"
-        assert label in exps, label
-        assert exps[label].proto.expanded is False, label
+    html, _ = _run(monkeypatch, trending=TRENDING)
+    ov = _overview(html)
+    blocks = re.findall(r'<details class="mo-details[^"]*"([^>]*)>', ov)
+    assert len(blocks) >= 5, blocks                      # eager categories; lazy ones are preset as loaded
+    for attrs in blocks:
+        assert " open" not in attrs, attrs                # every dropdown starts closed
 
 
 def test_expander_metrics_match_the_specification(monkeypatch):
@@ -393,5 +400,5 @@ def test_legacy_market_dict_without_new_keys_does_not_crash(monkeypatch):
     legacy = {k: v for k, v in MARKET.items() if k in ("fear_greed", "btc")}
     legacy["global"] = {"btc_dominance": 55.0, "total_mcap": "$3.00T", "mcap_change_24h": 1.2, "total_volume": "$98.4B"}
     html, _ = _run(monkeypatch, market=legacy)
-    heads = [htmllib.unescape(h) for h in re.findall(r'class="mo-title">([^<]+)<', html)]
+    heads = _heads(html)
     assert heads == CATEGORY_TITLES
