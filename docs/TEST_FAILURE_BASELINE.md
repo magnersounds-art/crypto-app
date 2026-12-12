@@ -1,4 +1,4 @@
 # TEST_FAILURE_BASELINE (auto-generated)
 
-Summary: no output
+Summary: exit code 0, 0 FAILED lines
 

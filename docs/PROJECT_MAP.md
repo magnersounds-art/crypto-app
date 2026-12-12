@@ -1,6 +1,6 @@
-Note: tests/test_home_titles.py and tests/test_home_sections.py are ignored (collect_ignore in tests/conftest.py) because they test the old tile layout.
-
 # PROJECT_MAP (auto-generated, edit by hand after)
+
+Note: tests/test_home_titles.py and tests/test_home_sections.py are ignored (collect_ignore in tests/conftest.py) because they test the old tile layout.
 
 - 0_home.py: pages/0_Home.py | imports: alt_volume, defi_data, home_calendar, home_history, home_news_scoring, home_news_sources, home_overview, home_signals, market_data, period_metrics, rsi_data, scoring_engine, sentiment_score, sentiment_sources, support_resistance, trends_core | data: home_news_sources.csv, legacy_score_breakdown.csv, news_stories_log.csv, rss_active.csv
 - 1_News_Feed.py: NEWS:    All RSS articles clustered by category. Loads instantly — no API. | imports: market_data | data: rss_active.csv

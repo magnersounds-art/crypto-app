@@ -58,7 +58,7 @@ r = subprocess.run([sys.executable, "-m", "pytest", "-q", "--tb=line", "-rf", "-
                    capture_output=True, text=True)
 out = r.stdout.splitlines()
 failed = [l for l in out if l.startswith("FAILED")]
-summary = next((l for l in reversed(out) if " passed" in l or " failed" in l), "no output")
+summary = next((l for l in reversed(out) if " passed" in l or " failed" in l), "exit code %d, %d FAILED lines" % (r.returncode, len(failed)))
 t = ["# TEST_FAILURE_BASELINE (auto-generated)", "", f"Summary: {summary}", ""]
 for f in failed:
     t.append(f"- {f}")
