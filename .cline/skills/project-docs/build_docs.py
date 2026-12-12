@@ -14,7 +14,7 @@ def call_name(n):
     f = n.func
     return f.attr if isinstance(f, ast.Attribute) else getattr(f, "id", None)
 
-lines = ["# PROJECT_MAP (auto-generated, edit by hand after)", "", "Note: tests/test_home_titles.py and tests/test_home_sections.py are ignored (collect_ignore in tests/conftest.py) because they test the old tile layout.", ""]
+lines = ["# PROJECT_MAP (auto-generated, edit by hand after)", "", ""]
 pages = sorted(pathlib.Path("pages").glob("*.py")) if pathlib.Path("pages").exists() else []
 if pages:
     lines += ["Streamlit page order (pages/): " + ", ".join(p.name for p in pages), ""]

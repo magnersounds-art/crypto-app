@@ -6,9 +6,6 @@ from pathlib import Path
 
 import pytest
 
-# STALE: written for the old tile layout. Remove from this list once rewritten for the new Home page.
-collect_ignore = ["test_home_titles.py", "test_home_sections.py"]
-
 ROOT = Path(__file__).resolve().parents[1]
 
 for path in (ROOT, ROOT / "logic"):
