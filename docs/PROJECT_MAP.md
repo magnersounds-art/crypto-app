@@ -3,7 +3,7 @@
 
 - 0_home.py: pages/0_Home.py | imports: alt_volume, defi_data, home_calendar, home_history, home_news_scoring, home_news_sources, home_overview, home_signals, market_data, period_metrics, rsi_data, scoring_engine, sentiment_score, sentiment_sources, support_resistance, trends_core | data: home_news_sources.csv, legacy_score_breakdown.csv, news_stories_log.csv, rss_active.csv
 - 1_News_Feed.py: NEWS:    All RSS articles clustered by category. Loads instantly — no API. | imports: market_data | data: rss_active.csv
-- 2_Sectors.py: TODO: describe
+- 2_Sectors.py: Sectors page: fetches coin data and ranks sector performance.
 - 3_Coin_Scanner.py: pages/3_Coin_Scanner.py | imports: devsocial_core, trends_core, trends_ui | data: rss_active.csv
 - 4_Coin_Scanner.py: pages/4_Meme_Coin_Scanner.py | imports: trends_ui
 - 5_Celestial_Intel.py: pages/5_Celestial_Intel.py
@@ -11,7 +11,7 @@
 - 7_YouTube_Intel.py: 7_YouTube_Intel.py — YouTube Intelligence page.
 - 8_Exchange_Intelligence.py: 8_Exchange_Intelligence.py
 - _archive/home_news_scoring.root_old.py: logic/home_news_scoring.py
-- app.py: TODO: describe | flags: route:Page, route:navigation
+- app.py: App entry point: defines the Streamlit pages and navigation. | flags: route:Page, route:navigation
 - article_intel/__init__.py: article_intel — Article Collection for the Crypto App.
 - article_intel/collect.py: Command-line runner. | imports: collector, store | data: rss_active.csv
 - article_intel/collector.py: Collection run: claim <=10 due articles, fetch politely, extract, store. | imports: entities, extractor, fetcher, signals, store, urlnorm
@@ -86,7 +86,7 @@ Wrote examples/example_output.json, example_input.json, example_output.json
 - standalone_news_scoring/tests/test_time_novelty_bounds.py: TODO: describe
 - standalone_news_scoring/tools/mutation_check.py: Mutation check: deliberately break key rules in a temporary copy and confirm the
 - support_resistance.py: support_resistance.py — BTC support/resistance from Binance OHLCV. | imports: sr_analysis
-- tests/conftest.py: TODO: describe | data: article_intel.db, cache/btc_oi.json, cache/fear_greed.json, cache/google_trends_btc.json, data/alt_volume_history.json, data/home_history.json, market_data.db | flags: dynamic:import_module
+- tests/conftest.py: Shared pytest setup: keeps tests away from live data files. | data: article_intel.db, cache/btc_oi.json, cache/fear_greed.json, cache/google_trends_btc.json, data/alt_volume_history.json, data/home_history.json, market_data.db | flags: dynamic:import_module
 - tests/test_article_intel.py: Tests for article_intel. All HTTP is mocked; no live publisher is contacted. | data: ai.db, article_intel.db, rss.csv, shill_tracker.db
 - tests/test_connectivity_fix.py: Connectivity fix: Binance host order + Fear & Greed stale-data strategy. | imports: binance_gate, fng_cache, market_collect, market_data, period_metrics, sentiment_score, sentiment_sources, sr_analysis, support_resistance | data: f.json, fear_greed.json, missing.json
 - tests/test_defi_chains.py: DeFi chain TVL history: real 7d/30d comparisons, no estimates, no double countin | imports: defi_data
@@ -104,16 +104,16 @@ Wrote examples/example_output.json, example_input.json, example_output.json
 - tests/test_home_sections.py: test_home_sections.py — the Home page, end to end (real 0_home.py, headless, net | imports: home_calendar, market_data, trends_core
 - tests/test_home_signals.py: test_home_signals.py — logic/home_signals.py (no network). | imports: home_signals, trends_core | data: state.json
 - tests/test_mo_lazy_gate.py: Prove RSI/sentiment are not required to build overview categories. | imports: home_overview
-- tests/test_period_metrics.py: TODO: describe | imports: home_overview, period_metrics
+- tests/test_period_metrics.py: Tests for period metrics: alt basket, volume groups, BTC/ETH periods. | imports: home_overview, period_metrics
 - tests/test_phase2.py: Phase 2 tests: trade VP, order book, market_store, binance_gate rate-limit logic | imports: binance_gate, market_store, sr_analysis | data: .db
-- tests/test_rsi_and_overview.py: TODO: describe | imports: home_overview, period_metrics, rsi_data
+- tests/test_rsi_and_overview.py: Tests for RSI maths and Home overview wording and separation. | imports: home_overview, period_metrics, rsi_data
 - tests/test_sectors_sorting.py: Tests for the sorting added to 2_Sectors.py. | flags: dynamic:run_path
-- tests/test_sentiment.py: TODO: describe | imports: sentiment_score
+- tests/test_sentiment.py: Tests for sentiment scoring: thresholds, weighting, missing data. | imports: sentiment_score
 - tests/test_sentiment_wiring.py: Prove sentiment_payload reaches the Market Sentiment category. | imports: home_overview
 - tests/test_shill_db.py: Unit tests for Shill Tracker DB layer. | imports: market_data | data: test_shill.db | flags: db:connect, db:execute, dynamic:__import__
 - tests/test_sr_analysis.py: Tests for sr_analysis pure calculation functions and integration guards. | imports: sr_analysis, support_resistance
 - tests/test_sr_evidence.py: Tests for sr_evidence (pure helpers) and the evidence-based build_transparent_an | imports: sr_analysis, sr_evidence, support_resistance
-- tests/test_support_resistance.py: TODO: describe | imports: home_overview, support_resistance
+- tests/test_support_resistance.py: Tests for support/resistance levels and breadth eligibility. | imports: home_overview, support_resistance
 - tests/test_trends_core.py: Offline tests for trends_core.py.  NOTHING here talks to Google: every response  | imports: trends_core | data: /proc/definitely/not/writable.json, state.json
 - tests/test_youtube_intel.py: Tests for logic/youtube_intel.py — no live YouTube API calls. | data: youtube_intel_test.db | flags: db:execute
 - trends_core.py: trends_core.py — the ONE route to Google Trends for the whole app (no Streamlit  | data: .trends_state.json, crypto_app_trends_state.json

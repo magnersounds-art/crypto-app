@@ -1,3 +1,4 @@
+"""Sectors page: fetches coin data and ranks sector performance."""
 import streamlit as st
 import requests
 import pandas as pd

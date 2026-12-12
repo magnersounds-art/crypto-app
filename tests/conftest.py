@@ -1,3 +1,4 @@
+"""Shared pytest setup: keeps tests away from live data files."""
 import importlib
 import os
 import sys

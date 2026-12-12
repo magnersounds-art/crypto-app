@@ -1,3 +1,4 @@
+"""Tests for RSI maths and Home overview wording and separation."""
 import sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "logic"))

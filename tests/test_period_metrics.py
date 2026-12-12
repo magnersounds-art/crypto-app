@@ -1,3 +1,4 @@
+"""Tests for period metrics: alt basket, volume groups, BTC/ETH periods."""
 import sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "logic"))

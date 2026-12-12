@@ -1,3 +1,4 @@
+"""Tests for support/resistance levels and breadth eligibility."""
 import sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "logic"))

@@ -1,3 +1,4 @@
+"""App entry point: defines the Streamlit pages and navigation."""
 import streamlit as st
 
 st.set_page_config(
