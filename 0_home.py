@@ -26,6 +26,7 @@ POLYMARKET:
   Liquidity label + extreme price alerts shown.
 """
 
+import os
 import sys
 import time
 import threading
@@ -56,8 +57,10 @@ load_dotenv(ROOT / ".env")
 logger   = logging.getLogger(__name__)
 RSS_PATH             = ROOT / "rss_active.csv"
 HOME_NEWS_SOURCES_PATH = ROOT / "home_news_sources.csv"
-NEWS_STORIES_LOG_PATH  = ROOT / "news_stories_log.csv"
-LEGACY_SCORE_LOG_PATH   = ROOT / "legacy_score_breakdown.csv"
+# CRYPTO_APP_LOG_DIR lets the test-suite redirect the history logs so tests never write to live data.
+_LOG_DIR = Path(os.environ.get("CRYPTO_APP_LOG_DIR") or ROOT)
+NEWS_STORIES_LOG_PATH  = _LOG_DIR / "news_stories_log.csv"
+LEGACY_SCORE_LOG_PATH   = _LOG_DIR / "legacy_score_breakdown.csv"
 
 from market_data import fetch_market_data
 from scoring_engine import ScoringEngine
@@ -1089,10 +1092,11 @@ fg   = market_data["fear_greed"]
 glbl = market_data["global"]
 btc  = market_data["btc"]
 
-# ── BREAKING SIGNAL — top News Story with attention score > 80 ──────────────
+# ── BREAKING SIGNAL — use the new scorer's formal classification ────────────
 _breaking = sorted(
-    [s for s in news_stories if s["attention_score"] > 80],
-    key=lambda s: s["attention_score"], reverse=True,
+    [s for s in news_stories if s.get("classification") == "BREAKING"],
+    key=lambda s: s["attention_score"],
+    reverse=True,
 )
 if _breaking:
     top = _breaking[0]
@@ -1109,13 +1113,12 @@ if _breaking:
   <div class="bs-meta">{top['calc_line']}</div>
 </div>
 """, unsafe_allow_html=True)
-    # Don't repeat it in the regular News Stories list below.
     news_stories = [s for s in news_stories if s is not top]
 else:
     st.markdown(f"""
 <div style="background:{C['card']};border:1px dashed {C['border']};border-radius:6px;
     padding:16px 20px;margin-bottom:16px;text-align:center;color:{C['muted']};font-size:16px;">
-  No News Story scoring over 80 right now.
+  No story currently meets the BREAKING classification criteria.
 </div>
 """, unsafe_allow_html=True)
 
@@ -2193,7 +2196,7 @@ st.markdown("<br>", unsafe_allow_html=True)
 st.markdown(
     f'<div class="shdr" style="border-color:{C["orange"]};color:{C["orange"]};">'
     f'📰 News Stories&nbsp;<span style="font-size:13px;color:{C["muted"]};">'
-    f'(attention filter · last 24h · top {len(news_stories) if news_stories else 10})</span></div>',
+    f'(importance score · last 24h · top {len(news_stories) if news_stories else 10})</span></div>',
     unsafe_allow_html=True,
 )
 render_news_stories(news_stories, C, st, score_colour)

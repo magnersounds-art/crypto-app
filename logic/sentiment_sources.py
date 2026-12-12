@@ -16,6 +16,13 @@ from typing import Any, Dict, List, Optional
 
 import requests
 
+try:
+    from fng_cache import describe as _fng_describe, load_last_good as _fng_last_good, save_last_good as _fng_save
+except ImportError:      # logic/ imported without the repo root on sys.path
+    import sys as _sys
+    _sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+    from fng_cache import describe as _fng_describe, load_last_good as _fng_last_good, save_last_good as _fng_save
+
 logger = logging.getLogger(__name__)
 TIMEOUT = 12
 H = {"User-Agent": "crypto-app-sentiment/1.0"}
@@ -39,6 +46,7 @@ def fetch_fear_greed() -> dict:
     try:
         data = _get("https://api.alternative.me/fng/", {"limit": 8})["data"]
         cur = int(data[0]["value"])
+        _fng_save(data)            # remember this LIVE reading (with its real retrieval time) for outages
         label = data[0]["value_classification"]
         prev = int(data[1]["value"]) if len(data) > 1 else None
         week = int(data[7]["value"]) if len(data) > 7 else (int(data[-1]["value"]) if len(data) > 1 else None)
@@ -67,11 +75,20 @@ def fetch_fear_greed() -> dict:
         score = (cur - 50) / 50.0
         return dict(id="fear_greed", label="Fear & Greed", value=cur, display=display,
                     direction=direction, interpretation=interp, weight=1.2,
-                    available=True, ts=_ts(), source="alternative.me", detail={"previous": prev, "week_ago": week},
+                    available=True, ts=_ts(), source="alternative.me",
+                    detail={"previous": prev, "week_ago": week, "stale": False},
                     score=max(-1, min(1, score)))
     except Exception as e:
         logger.warning("F&G failed: %s", e)
-        return _unavail("fear_greed", "Fear & Greed", 1.2, str(e))
+        out = _unavail("fear_greed", "Fear & Greed", 1.2, str(e))
+        # A cached reading is NEVER scored and never shown as live: the indicator stays
+        # available=False / value=None (so the scorer treats it as missing, not neutral). The stale
+        # reading and its original retrieval time are surfaced only in the explanatory text/detail.
+        last = _fng_last_good()
+        if last:
+            out["interpretation"] = f"Unavailable: live feed failed ({e}); {_fng_describe(last)}. Not scored."
+            out["detail"] = {"stale": True, "last_known": last}
+        return out
 
 
 def _unavail(id_, label, weight, err=""):

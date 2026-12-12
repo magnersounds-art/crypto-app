@@ -38,7 +38,7 @@ def test_sr_falls_back_to_second_host():
     seen = []
     def fake_get(url, **kw):
         seen.append(url)
-        return _Resp(None, 451) if "vision" in url else _Resp(_candles(60))
+        return _Resp(None, 451) if url == sr.BINANCE_KLINES else _Resp(_candles(60))   # primary (api.binance.com) fails
     with mock.patch.object(sr.requests, "get", fake_get):
         assert sr._fetch_ohlc("1d", 60) is not None
     assert seen[0] == sr.BINANCE_KLINES and seen[1] == sr.BINANCE_KLINES_FALLBACK

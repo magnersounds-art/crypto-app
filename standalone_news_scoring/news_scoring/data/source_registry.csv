@@ -1,0 +1,34 @@
+publisher_id,display_name,tier,domains,aliases,group,review_status,notes
+sec,U.S. Securities and Exchange Commission,P,sec.gov,SEC;SEC.gov,,starter_review_required,Regulator
+cftc,Commodity Futures Trading Commission,P,cftc.gov,CFTC,,starter_review_required,Regulator
+us_treasury,U.S. Department of the Treasury,P,treasury.gov,US Treasury;Treasury Department,,starter_review_required,Government
+federal_reserve,Federal Reserve,P,federalreserve.gov,Federal Reserve;The Fed,,starter_review_required,Central bank
+us_doj,U.S. Department of Justice,P,justice.gov,DOJ;Justice Department,,starter_review_required,Government
+us_congress,U.S. Congress,P,congress.gov;senate.gov;house.gov,Congress;Senate,,starter_review_required,Legislature
+white_house,The White House,P,whitehouse.gov,White House,,starter_review_required,Government
+ecb,European Central Bank,P,ecb.europa.eu,ECB,,starter_review_required,Central bank
+european_union,European Union,P,europa.eu,European Commission,,starter_review_required,Supranational
+bank_of_england,Bank of England,P,bankofengland.co.uk,Bank of England,,starter_review_required,Central bank
+uk_fca,Financial Conduct Authority,P,fca.org.uk,FCA,,starter_review_required,Regulator
+imf,International Monetary Fund,P,imf.org,IMF,,starter_review_required,Supranational
+ethereum_foundation,Ethereum Foundation,P,ethereum.org;blog.ethereum.org,Ethereum Foundation,,starter_review_required,Protocol foundation
+bitcoin_core,Bitcoin Core,P,bitcoincore.org,Bitcoin Core,,starter_review_required,Protocol project
+binance_official,Binance (official announcements),P,binance.com/en/support/announcement,Binance Announcements,,starter_review_required,Exchange announcement path only
+coinbase_official,Coinbase (official blog),P,coinbase.com/blog,Coinbase Blog,,starter_review_required,Exchange announcement path only
+kraken_official,Kraken (official blog),P,blog.kraken.com,Kraken Blog,,starter_review_required,Exchange announcement path only
+reuters,Reuters,1,reuters.com,Reuters,,starter_review_required,Established wire
+bloomberg,Bloomberg,1,bloomberg.com,Bloomberg,,starter_review_required,Established financial publisher
+associated_press,Associated Press,1,apnews.com,AP;Associated Press,,starter_review_required,Established wire
+financial_times,Financial Times,1,ft.com,FT;Financial Times,,starter_review_required,Established financial publisher
+wall_street_journal,The Wall Street Journal,1,wsj.com,WSJ;Wall Street Journal,,starter_review_required,Established financial publisher
+cnbc,CNBC,1,cnbc.com,CNBC,,starter_review_required,Established financial publisher
+coindesk,CoinDesk,2,coindesk.com,CoinDesk,,starter_review_required,Established crypto publisher
+cointelegraph,Cointelegraph,2,cointelegraph.com,Cointelegraph,,starter_review_required,Established crypto publisher
+decrypt,Decrypt,2,decrypt.co,Decrypt,,starter_review_required,Established crypto publisher
+the_block,The Block,2,theblock.co,The Block,,starter_review_required,Established crypto publisher
+bitcoin_magazine,Bitcoin Magazine,2,bitcoinmagazine.com,Bitcoin Magazine,,starter_review_required,Established crypto publisher
+cryptoslate,CryptoSlate,2,cryptoslate.com,CryptoSlate,,starter_review_required,Established crypto publisher
+newsbtc,NewsBTC,3,newsbtc.com,NewsBTC,,starter_review_required,Less established
+bitcoin_com_news,Bitcoin.com News,3,news.bitcoin.com,Bitcoin.com News,,starter_review_required,Less established
+cryptopotato,CryptoPotato,3,cryptopotato.com,CryptoPotato,,starter_review_required,Less established
+utoday,U.Today,3,u.today,U.Today,,starter_review_required,Less established

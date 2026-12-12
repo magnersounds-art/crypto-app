@@ -2,7 +2,7 @@
 period_metrics.py — multi-timeframe returns, market caps, dominance, volumes.
 
 Primary: CoinPaprika (free, no key) for BTC/ETH changes + mcaps + global dominance.
-Volume vs 30d: Binance daily klines via data-api.binance.vision.
+Volume vs 30d: Binance daily klines via api.binance.com (data-api.binance.vision as fallback).
 CoinGecko is NOT required (avoids 429s on Home).
 """
 from __future__ import annotations
@@ -16,18 +16,40 @@ logger = logging.getLogger(__name__)
 TIMEOUT = 15
 HEADERS = {"User-Agent": "crypto-app-home/1.0"}
 PAPRIKA = "https://api.coinpaprika.com/v1"
-BINANCE_KLINES = "https://data-api.binance.vision/api/v3/klines"
+# api.binance.com first (data-api.binance.vision was timing out); vision is the secondary fallback.
+BINANCE_HOSTS = ("https://api.binance.com", "https://data-api.binance.vision")
+BINANCE_KLINES = BINANCE_HOSTS[0] + "/api/v3/klines"   # kept for compatibility; requests use _binance_get()
+_binance_first = 0   # index of the host that last answered, so a dead host is not retried first every call
+
+
+def _binance_get(path: str, params: dict):
+    """GET a public Binance spot market-data path, trying api.binance.com then data-api.binance.vision.
+
+    Returns the first HTTP-200 ``requests.Response``, or None if no host gave one (network error or
+    non-200 on every host). Request parameters, headers and timeout are unchanged from before.
+    """
+    global _binance_first
+    n = len(BINANCE_HOSTS)
+    for k in range(n):
+        idx = (_binance_first + k) % n
+        url = BINANCE_HOSTS[idx] + path
+        try:
+            r = requests.get(url, params=params, headers=HEADERS, timeout=TIMEOUT)
+        except Exception as e:
+            logger.warning("binance %s failed on %s: %s", path, BINANCE_HOSTS[idx], e)
+            continue
+        if r.status_code == 200:
+            _binance_first = idx
+            return r
+        logger.warning("binance %s HTTP %s on %s", path, r.status_code, BINANCE_HOSTS[idx])
+    return None
+
 
 def _chg_from_binance_klines(symbol: str) -> dict:
     """24h/7d/30d % change from Binance daily closes (fallback when Paprika fails)."""
     try:
-        r = requests.get(
-            BINANCE_KLINES,
-            params={"symbol": symbol, "interval": "1d", "limit": 35},
-            headers=HEADERS,
-            timeout=TIMEOUT,
-        )
-        if r.status_code != 200:
+        r = _binance_get("/api/v3/klines", {"symbol": symbol, "interval": "1d", "limit": 35})
+        if r is None:
             return {"chg_24h": None, "chg_7d": None, "chg_30d": None}
         rows = r.json()
         closes = [float(x[4]) for x in rows]
@@ -50,13 +72,8 @@ def _chg_from_binance_klines(symbol: str) -> dict:
 
 def _price_binance(symbol: str):
     try:
-        r = requests.get(
-            "https://data-api.binance.vision/api/v3/ticker/price",
-            params={"symbol": symbol},
-            headers=HEADERS,
-            timeout=TIMEOUT,
-        )
-        if r.status_code == 200:
+        r = _binance_get("/api/v3/ticker/price", {"symbol": symbol})
+        if r is not None:
             return float(r.json()["price"])
     except Exception:
         pass
@@ -84,13 +101,8 @@ def _binance_vol_vs_30d(symbol: str) -> dict:
     """
     import time as _time
     try:
-        r = requests.get(
-            BINANCE_KLINES,
-            params={"symbol": symbol, "interval": "1d", "limit": 32},
-            headers=HEADERS,
-            timeout=TIMEOUT,
-        )
-        if r.status_code != 200:
+        r = _binance_get("/api/v3/klines", {"symbol": symbol, "interval": "1d", "limit": 32})
+        if r is None:
             return dict(_VOL_EMPTY)
         rows = r.json()
         if not isinstance(rows, list) or len(rows) < 5:
@@ -102,13 +114,8 @@ def _binance_vol_vs_30d(symbol: str) -> dict:
             return dict(_VOL_EMPTY)
         avg = sum(hist) / len(hist)
 
-        t = requests.get(
-            "https://data-api.binance.vision/api/v3/ticker/24hr",
-            params={"symbol": symbol},
-            headers=HEADERS,
-            timeout=TIMEOUT,
-        )
-        if t.status_code != 200:
+        t = _binance_get("/api/v3/ticker/24hr", {"symbol": symbol})
+        if t is None:
             return {"current": None, "avg_30d": avg, "ratio": None, "pct_vs_avg": None}
         current = float(t.json()["quoteVolume"])                      # rolling 24h
         if not avg or avg <= 0:

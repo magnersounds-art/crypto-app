@@ -72,6 +72,6 @@ def test_capitalisation_separation():
     cats = ho.build_categories(md, [], periods=periods)
     cap = cats[3]
     labels = [t["label"] for t in cap["key"] + cap["all"]]
-    assert "TOTAL3 Mcap" in labels
-    assert "Stablecoin Mcap" in labels
-    assert "BTC Mcap" in labels
+    assert "TOTAL3 Market Cap" in labels
+    assert "Stablecoin Market Cap" in labels
+    assert "BTC Market Cap" in labels

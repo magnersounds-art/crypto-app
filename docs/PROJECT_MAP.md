@@ -1,0 +1,124 @@
+Note: tests/test_home_titles.py and tests/test_home_sections.py are ignored (collect_ignore in tests/conftest.py) because they test the old tile layout.
+
+# PROJECT_MAP (auto-generated, edit by hand after)
+
+- 0_home.py: pages/0_Home.py | imports: alt_volume, defi_data, home_calendar, home_history, home_news_scoring, home_news_sources, home_overview, home_signals, market_data, period_metrics, rsi_data, scoring_engine, sentiment_score, sentiment_sources, support_resistance, trends_core | data: home_news_sources.csv, legacy_score_breakdown.csv, news_stories_log.csv, rss_active.csv
+- 1_News_Feed.py: NEWS:    All RSS articles clustered by category. Loads instantly — no API. | imports: market_data | data: rss_active.csv
+- 2_Sectors.py: TODO: describe
+- 3_Coin_Scanner.py: pages/3_Coin_Scanner.py | imports: devsocial_core, trends_core, trends_ui | data: rss_active.csv
+- 4_Coin_Scanner.py: pages/4_Meme_Coin_Scanner.py | imports: trends_ui
+- 5_Celestial_Intel.py: pages/5_Celestial_Intel.py
+- 6_Shill_Tracker.py: 6_Shill_Tracker.py | imports: market_data
+- 7_YouTube_Intel.py: 7_YouTube_Intel.py — YouTube Intelligence page.
+- 8_Exchange_Intelligence.py: 8_Exchange_Intelligence.py
+- _archive/home_news_scoring.root_old.py: logic/home_news_scoring.py
+- app.py: TODO: describe | flags: route:Page, route:navigation
+- article_intel/__init__.py: article_intel — Article Collection for the Crypto App.
+- article_intel/collect.py: Command-line runner. | imports: collector, store | data: rss_active.csv
+- article_intel/collector.py: Collection run: claim <=10 due articles, fetch politely, extract, store. | imports: entities, extractor, fetcher, signals, store, urlnorm
+- article_intel/entities.py: Coin / ticker / company / person extraction with explicit ambiguity guards.
+- article_intel/extractor.py: Article text + link extraction from HTML. Uses BeautifulSoup (already a dependen
+- article_intel/fetcher.py: Polite HTTP fetcher. | imports: urlnorm
+- article_intel/integration.py: Helpers called from 1_News_Feed.py. No network access happens here. | imports: store, urlnorm, worker
+- article_intel/signals.py: Link classification and promotional-signal detection. | imports: entities, urlnorm
+- article_intel/store.py: SQLite persistence for collected articles (SEPARATE file: article_intel.db). | imports: urlnorm | data: article_intel.db | flags: db:connect, db:execute
+- article_intel/urlnorm.py: URL normalisation: one stable canonical key per article.
+- article_intel/worker.py: Single background worker. Safe against Streamlit reruns / module reloads: | imports: collector, fetcher, store
+- binance_gate.py: binance_gate.py — Polite rate-limit gate for Binance public market data.
+- cg_gate.py: cg_gate.py — ONE shared, polite gate for CoinGecko HISTORY requests (free public
+- devsocial_core.py: devsocial_core.py — live GitHub (developer activity) and Reddit (community) data
+- fng_cache.py: fng_cache.py — last-known-good store for the Alternative.me Fear & Greed series. | data: fear_greed.json
+- home_overview.py: home_overview.py — Market Overview categories for the Home page. | imports: rsi_data, sr_analysis, support_resistance
+- logic/__init__.py: TODO: describe
+- logic/alt_volume.py: alt_volume.py — stored per-coin daily volume history for the monitored altcoin b | imports: cg_gate | data: alt_volume_history.json
+- logic/defi_data.py: defi_data.py — DeFiLlama metrics for the Home DeFi section.
+- logic/exchange_clients.py: Public REST clients for crypto derivative exchanges.
+- logic/exchange_intel.py: Exchange Intelligence orchestration.
+- logic/exchange_intel_db.py: SQLite persistence for Exchange Intelligence. | data: exchange_intel.db | flags: db:connect, db:execute
+- logic/home_calendar.py: home_calendar.py — current-week economic + crypto events calendar for the Home p | data: https://apps.bea.gov/API/signup/release_, https://www.federalreserve.gov/json/cale
+- logic/home_history.py: home_history.py — real, stored history for the Home Market Capitalisation / Domi | imports: cg_gate | data: home_history.json
+- logic/home_news_scoring.py: logic/home_news_scoring.py
+- logic/home_news_sources.py: logic/home_news_sources.py
+- logic/home_signals.py: home_signals.py — Market Movers and Early Attention for the Home page.
+- logic/hype_scorer.py: logic/hype_scorer.py
+- logic/period_metrics.py: period_metrics.py — multi-timeframe returns, market caps, dominance, volumes. | imports: alt_volume
+- logic/rsi_data.py: rsi_data.py — 14-period RSI and RSI SMA(14) from Binance daily klines.
+- logic/scoring_engine.py: logic/scoring_engine.py
+- logic/sentiment_score.py: sentiment_score.py — rule-based overall market sentiment from indicator scores.
+- logic/sentiment_sources.py: sentiment_sources.py — fetch independent market-sentiment indicators. | imports: exchange_intel, fng_cache | data: btc_oi.json, google_trends_btc.json
+- logic/shill_db.py: logic/shill_db.py | imports: market_data | data: shill_tracker.db | flags: db:connect, db:execute
+- logic/youtube_intel.py: logic/youtube_intel.py | data: youtube_intel.db | flags: db:connect, db:execute
+- market_collect.py: market_collect.py — Fetch + persist Binance market data (klines, aggTrades, dept | imports: binance_gate, market_store
+- market_data.py: market_data.py | imports: fng_cache
+- market_store.py: market_store.py — Persistent SQLite storage for candles, trade samples, order-bo | data: market_data.db | flags: db:connect, db:execute, db:executemany
+- scanner_hub.py: scanner_hub.py — Shared two-mode scanner interface. | flags: dynamic:spec_from_file_location
+- sr_analysis.py: sr_analysis.py — Transparent, independently verifiable support/resistance analys | imports: market_collect, market_store, sr_evidence
+- sr_evidence.py: sr_evidence.py — pure, offline-testable evidence helpers for the S/R transparenc | imports: sr_analysis, support_resistance
+- standalone_news_scoring/examples/run_example.py: Run the fictional example and write examples/example_output.json. | data: 
+Wrote examples/example_output.json, example_input.json, example_output.json
+- standalone_news_scoring/news_scoring/__init__.py: Standalone crypto news importance scoring (no Streamlit, no network). | imports: classification, config, models, scorer, sources
+- standalone_news_scoring/news_scoring/articles.py: Input parsing: raw dicts -> Article objects with derived features. | imports: dates, events, models, sources, text, urls
+- standalone_news_scoring/news_scoring/classification.py: Story classification.  Deliberately independent of the 0-100 score:
+- standalone_news_scoring/news_scoring/clustering.py: Story clustering and duplicate detection. | imports: articles, config, text
+- standalone_news_scoring/news_scoring/config.py: Central constants for the standalone news scoring system.
+- standalone_news_scoring/news_scoring/confirmation.py: Independent confirmation (0-10): count distinct ORIGINAL publishers. | imports: articles, models, sources, urls
+- standalone_news_scoring/news_scoring/credibility.py: Source credibility (0-15): tier of the best counted publisher. | imports: confirmation, models
+- standalone_news_scoring/news_scoring/dates.py: Safe publication-time parsing.  Never guesses.
+- standalone_news_scoring/news_scoring/events.py: Headline analysis: entities, amounts, cues and event class. | imports: text
+- standalone_news_scoring/news_scoring/lexicon.py: Editable entity and keyword tables.  Data only - no scoring logic.
+- standalone_news_scoring/news_scoring/market_impact.py: Market impact (0-25): potential effect on crypto markets. | imports: events, models
+- standalone_news_scoring/news_scoring/models.py: Plain data containers.
+- standalone_news_scoring/news_scoring/novelty.py: Novelty (0-10): is this genuinely new information? | imports: articles, clustering, models
+- standalone_news_scoring/news_scoring/popularity.py: Popularity / attention indicator (0-100).  SEPARATE from importance. | imports: articles, clustering, events, sources
+- standalone_news_scoring/news_scoring/recency.py: Recency (0-10): age of the story's earliest valid publication time. | imports: articles, models
+- standalone_news_scoring/news_scoring/scorer.py: Orchestrator: raw article dicts -> scored, classified, explained stories. | imports: articles, classification, clustering, confirmation, credibility, market_impact, models, novelty, popularity, recency, significance, sources
+- standalone_news_scoring/news_scoring/significance.py: Significance (0-30): what actually happened. | imports: events, models
+- standalone_news_scoring/news_scoring/sources.py: Editable publisher credibility registry and publisher resolution. | imports: models, urls | data: source_registry.csv
+- standalone_news_scoring/news_scoring/text.py: Deterministic text utilities: normalisation, stemming, tokens, USD amounts. | imports: lexicon
+- standalone_news_scoring/news_scoring/urls.py: URL normalisation (own implementation; the existing app's urlnorm.py was
+- standalone_news_scoring/run_tests.py: Run the full test suite (and mutation check) and write docs/TEST_REPORT.md
+- standalone_news_scoring/tests/__init__.py: TODO: describe
+- standalone_news_scoring/tests/helpers.py: Shared fixtures.  All data is fictional or generic; no network is used.
+- standalone_news_scoring/tests/test_brief_scenarios.py: The 20 scenarios required by the project brief (section 9).
+- standalone_news_scoring/tests/test_classification.py: Scenario 20: every BREAKING gate, tested independently, plus boundaries.
+- standalone_news_scoring/tests/test_clustering.py: TODO: describe
+- standalone_news_scoring/tests/test_sources_and_popularity.py: TODO: describe | data: reg.csv
+- standalone_news_scoring/tests/test_standalone_guarantees.py: The package must stay independent of Streamlit, the existing app, and the networ
+- standalone_news_scoring/tests/test_time_novelty_bounds.py: TODO: describe
+- standalone_news_scoring/tools/mutation_check.py: Mutation check: deliberately break key rules in a temporary copy and confirm the
+- support_resistance.py: support_resistance.py — BTC support/resistance from Binance OHLCV. | imports: sr_analysis
+- tests/conftest.py: TODO: describe | data: article_intel.db, cache/btc_oi.json, cache/fear_greed.json, cache/google_trends_btc.json, data/alt_volume_history.json, data/home_history.json, market_data.db | flags: dynamic:import_module
+- tests/test_article_intel.py: Tests for article_intel. All HTTP is mocked; no live publisher is contacted. | data: ai.db, article_intel.db, rss.csv, shill_tracker.db
+- tests/test_connectivity_fix.py: Connectivity fix: Binance host order + Fear & Greed stale-data strategy. | imports: binance_gate, fng_cache, market_collect, market_data, period_metrics, sentiment_score, sentiment_sources, sr_analysis, support_resistance | data: f.json, fear_greed.json, missing.json
+- tests/test_defi_chains.py: DeFi chain TVL history: real 7d/30d comparisons, no estimates, no double countin | imports: defi_data
+- tests/test_defi_data.py: Unit tests for logic/defi_data.py — formatting + parsing with mocked responses. | imports: defi_data
+- tests/test_devsocial_core.py: Offline tests for devsocial_core.py (GitHub + Reddit). Every HTTP response is mo | imports: devsocial_core
+- tests/test_exchange_intel.py: Tests for Exchange Intelligence core modules.
+- tests/test_history_backfill.py: Market-cap history backfill: ETH + six stablecoins, rate limits, resume, no repe | imports: alt_volume, cg_gate, home_history, home_overview | data: a.json, h.json
+- tests/test_home_accuracy.py: Tests for the Home accuracy fixes: S/R candle validation, volume consistency, ma | imports: home_overview, period_metrics, sentiment_score, sentiment_sources, support_resistance | data: gt.json
+- tests/test_home_calendar.py: test_home_calendar.py — logic/home_calendar.py (no network). | imports: home_calendar | data: https://apps.bea.gov/API/signup/release_
+- tests/test_home_calendar_expanded.py: Tests for logic/home_calendar.py. All network access is mocked; fixtures are sma | imports: home_calendar | flags: dynamic:__import__
+- tests/test_home_calendar_regressions.py: Regression tests for the calendar audit corrections (separate file: no existing  | imports: home_calendar
+- tests/test_home_calendar_sources_update.py: Focused tests for: Fed BOM decoding, ONS replacement endpoint, ECB numeric-date  | imports: home_calendar
+- tests/test_home_overview.py: Tests for logic/home_overview.py category rules. | imports: home_overview
+- tests/test_home_round2.py: Round-2 Home changes: Direction/Breadth cleanup, Market Cap & Dominance history, | imports: alt_volume, home_history, home_overview, support_resistance | data: a.json, h.json
+- tests/test_home_sections.py: test_home_sections.py — the Home page, end to end (real 0_home.py, headless, net | imports: home_calendar, market_data, trends_core
+- tests/test_home_signals.py: test_home_signals.py — logic/home_signals.py (no network). | imports: home_signals, trends_core | data: state.json
+- tests/test_home_titles.py: test_home_titles.py — Market Overview tile colours on the Home page. | imports: market_data
+- tests/test_mo_lazy_gate.py: Prove RSI/sentiment are not required to build overview categories. | imports: home_overview
+- tests/test_period_metrics.py: TODO: describe | imports: home_overview, period_metrics
+- tests/test_phase2.py: Phase 2 tests: trade VP, order book, market_store, binance_gate rate-limit logic | imports: binance_gate, market_store, sr_analysis | data: .db
+- tests/test_rsi_and_overview.py: TODO: describe | imports: home_overview, period_metrics, rsi_data
+- tests/test_sectors_sorting.py: Tests for the sorting added to 2_Sectors.py. | flags: dynamic:run_path
+- tests/test_sentiment.py: TODO: describe | imports: sentiment_score
+- tests/test_sentiment_wiring.py: Prove sentiment_payload reaches the Market Sentiment category. | imports: home_overview
+- tests/test_shill_db.py: Unit tests for Shill Tracker DB layer. | imports: market_data | data: test_shill.db | flags: db:connect, db:execute, dynamic:__import__
+- tests/test_sr_analysis.py: Tests for sr_analysis pure calculation functions and integration guards. | imports: sr_analysis, support_resistance
+- tests/test_sr_evidence.py: Tests for sr_evidence (pure helpers) and the evidence-based build_transparent_an | imports: sr_analysis, sr_evidence, support_resistance
+- tests/test_support_resistance.py: TODO: describe | imports: home_overview, support_resistance
+- tests/test_trends_core.py: Offline tests for trends_core.py.  NOTHING here talks to Google: every response  | imports: trends_core | data: /proc/definitely/not/writable.json, state.json
+- tests/test_youtube_intel.py: Tests for logic/youtube_intel.py — no live YouTube API calls. | data: youtube_intel_test.db | flags: db:execute
+- trends_core.py: trends_core.py — the ONE route to Google Trends for the whole app (no Streamlit  | data: .trends_state.json, crypto_app_trends_state.json
+- trends_ui.py: trends_ui.py — the Google Trends panel shared by the Crypto Scanner and the Meme | imports: trends_core
+
+Possible dead code: 93 items (run `vulture .` to see them)

@@ -20,6 +20,8 @@ import logging
 import time
 import requests
 
+from fng_cache import describe as _fng_describe, load_last_good as _fng_last_good, save_last_good as _fng_save
+
 logger = logging.getLogger(__name__)
 
 FNG_URL              = "https://api.alternative.me/fng/?limit=1"
@@ -49,6 +51,7 @@ def get_fear_greed():
         value = int(entry["value"])
         prev = int(series[1]["value"]) if len(series) > 1 else None
         week = int(series[7]["value"]) if len(series) > 7 else (int(series[-1]["value"]) if len(series) > 1 else None)
+        _fng_save(series)          # remember this LIVE reading (with its real retrieval time) for outages
         return {
             "value":  value,
             "colour": _fng_colour(value),
@@ -56,11 +59,22 @@ def get_fear_greed():
             "previous": prev,
             "week_ago": week,
             "source": "alternative.me",
+            "stale": False,
         }
     except Exception as e:
         logger.warning(f"Fear & Greed fetch failed: {e}")
-        return {"value": None, "colour": "#888888", "label": "Unavailable",
-                "previous": None, "week_ago": None, "source": "alternative.me"}
+        out = {"value": None, "colour": "#888888", "label": "Unavailable",
+               "previous": None, "week_ago": None, "source": "alternative.me",
+               "stale": False, "last_known": None}
+        # Last-known-good is reference information ONLY. "value" stays None so no consumer can
+        # mistake an old reading for a live one; the stale reading and its ORIGINAL retrieval
+        # time are carried separately.
+        last = _fng_last_good()
+        if last:
+            out["stale"] = True
+            out["last_known"] = last
+            out["note"] = "Live Fear & Greed feed unavailable; " + _fng_describe(last)
+        return out
 
 
 # ── Global market data (BTC dominance, total mcap) ──────────────────────────

@@ -1,0 +1,1950 @@
+{
+  "now": "2026-11-20T12:00:00+00:00",
+  "stories": [
+    {
+      "story_id": "c7c632e226be",
+      "headline": "SEC approves first spot Bitcoin ETF",
+      "score": 83,
+      "attention_score": 83,
+      "significance": 28,
+      "market_impact": 16,
+      "source_credibility": 11,
+      "independent_confirmation": 8,
+      "novelty": 10,
+      "recency": 10,
+      "components": {
+        "significance": {
+          "points": 28,
+          "max_points": 30,
+          "evidence": [
+            "Event class: ETF approval/rejection decision (base 22, matched 'approves').",
+            "Other patterns also matched (not additive): regulatory_final(22).",
+            "+4 major actor named: sec.",
+            "+2 first/record/landmark wording ('first')."
+          ],
+          "details": {
+            "event_class": "etf_decision",
+            "routine": false,
+            "analysed_headline": "SEC approves first spot Bitcoin ETF",
+            "raw_points": 28
+          }
+        },
+        "market_impact": {
+          "points": 16,
+          "max_points": 25,
+          "evidence": [
+            "Scope: btc or eth = 12 points (bitcoin named).",
+            "+0 magnitude: no stated dollar amount of $10M or more.",
+            "+4 market mechanism: ETF approval/flows."
+          ],
+          "details": {
+            "routine": false,
+            "analysed_headline": "SEC approves first spot Bitcoin ETF",
+            "scope": "btc_or_eth",
+            "mechanism": "ETF approval/flows",
+            "raw_points": 16
+          }
+        },
+        "source_credibility": {
+          "points": 11,
+          "max_points": 15,
+          "evidence": [
+            "CoinDesk: tier 2 (established crypto publisher) = 11 points [matched by domain].",
+            "Cointelegraph: tier 2 (established crypto publisher) = 11 points [matched by domain].",
+            "Decrypt: tier 2 (established crypto publisher) = 11 points [matched by domain].",
+            "Story takes the best counted tier: 2 = 11 points. Appearing on an external ranking page adds nothing."
+          ],
+          "details": {
+            "best_tier": "2"
+          }
+        },
+        "independent_confirmation": {
+          "points": 8,
+          "max_points": 10,
+          "evidence": [
+            "3 independent publisher(s) counted: CoinDesk, Cointelegraph, Decrypt.",
+            "Table: 1 publisher=2, 2=6, 3=8, 4+=10 -> 8 point(s) for 3.",
+            "External ranking appearances are never counted as confirmation."
+          ],
+          "details": {
+            "independent_publishers": 3,
+            "conservative_count": 3,
+            "effective_count_used": 3,
+            "confidence": "high",
+            "primary_source_present": false
+          }
+        },
+        "novelty": {
+          "points": 10,
+          "max_points": 10,
+          "evidence": [
+            "No match among 1 supplied earlier article(s): treated as a new event."
+          ],
+          "details": {
+            "history_supplied": true,
+            "matched_history": [],
+            "status": "new_verified"
+          }
+        },
+        "recency": {
+          "points": 10,
+          "max_points": 10,
+          "evidence": [
+            "Earliest valid publication time 2026-11-20T11:30:00+00:00 is 0.50 hours before now (2026-11-20T12:00:00+00:00).",
+            "Within the 24-hour window: 10 point(s) from the age table."
+          ],
+          "details": {
+            "date_statuses": {
+              "valid": 3
+            },
+            "age_hours": 0.5
+          }
+        }
+      },
+      "classification": "BREAKING",
+      "classification_detail": {
+        "label": "BREAKING",
+        "reason": "all BREAKING gates passed",
+        "breaking_gates": {
+          "significance": {
+            "passed": true,
+            "value": 28,
+            "required": ">= 20"
+          },
+          "market_impact": {
+            "passed": true,
+            "value": 16,
+            "required": ">= 15"
+          },
+          "novelty": {
+            "passed": true,
+            "value": 10,
+            "required": ">= 6"
+          },
+          "not_routine": {
+            "passed": true,
+            "value": "not routine",
+            "required": "not routine"
+          },
+          "source_support": {
+            "passed": true,
+            "value": {
+              "independent_publishers": 3,
+              "primary_or_tier1_source": false
+            },
+            "required": ">= 2 independent publishers OR a Tier P/Tier 1 source"
+          }
+        },
+        "high_importance_gate": {
+          "passed": true,
+          "value": {
+            "significance": 28,
+            "routine": false
+          },
+          "required": "significance >= 15 and not routine"
+        },
+        "trending_gate": {
+          "passed": true,
+          "value": 50.0,
+          "required": "popularity >= 50"
+        }
+      },
+      "explanation": "BREAKING (83/100); etf approval/rejection decision; market scope: btc or eth; 3 independent publishers; novelty: new verified; published 30 min ago. Gate result: all BREAKING gates passed.",
+      "popularity": {
+        "score": 50.0,
+        "level": "trending",
+        "threshold": 50.0,
+        "publishers": [
+          {
+            "publisher": "CoinDesk",
+            "publisher_id": "coindesk",
+            "site": "CoinDesk",
+            "signal_type": "Top Stories",
+            "points": 25.0,
+            "matched_headline": "SEC approves first spot Bitcoin ETF",
+            "also_in_rss": true
+          },
+          {
+            "publisher": "Yahoo Finance",
+            "publisher_id": "unlisted:yahoofinance",
+            "site": "Yahoo Finance",
+            "signal_type": "Top Stories",
+            "points": 25.0,
+            "matched_headline": "SEC approves first spot Bitcoin ETF",
+            "also_in_rss": false
+          }
+        ],
+        "note": "Popularity is a separate attention indicator and is never added to the importance score.",
+        "warnings": []
+      },
+      "independent_publishers": 3,
+      "independent_publisher_names": [
+        "CoinDesk",
+        "Cointelegraph",
+        "Decrypt"
+      ],
+      "independent_publishers_conservative": 3,
+      "confirmation_confidence": "high",
+      "original_publisher": "CoinDesk",
+      "original_link": "https://www.coindesk.com/policy/2026/11/20/sec-approves-first-spot-bitcoin-etf?utm_source=rss",
+      "original_published_at": "2026-11-20T11:30:00+00:00",
+      "primary_source": null,
+      "article_count": 3,
+      "duplicate_article_count": 0,
+      "syndicated_count": 0,
+      "same_publisher_duplicates": 0,
+      "entities": [
+        "bitcoin",
+        "sec"
+      ],
+      "supplied_entities": [],
+      "topic": "ETF & Institutional",
+      "supplied_topic": "",
+      "event_class": "etf_decision",
+      "routine": false,
+      "in_window": true,
+      "window_status": "in_window",
+      "age_minutes": 30,
+      "articles": [
+        {
+          "title": "SEC approves first spot Bitcoin ETF",
+          "link": "https://www.coindesk.com/policy/2026/11/20/sec-approves-first-spot-bitcoin-etf?utm_source=rss",
+          "source": "CoinDesk",
+          "publisher": "CoinDesk",
+          "publisher_id": "coindesk",
+          "tier": "2",
+          "published_at": "2026-11-20T11:30:00+00:00",
+          "date_status": "valid",
+          "role": "original",
+          "reasons": []
+        },
+        {
+          "title": "SEC gives green light to spot Bitcoin ETFs in landmark decision",
+          "link": "https://cointelegraph.com/news/sec-green-light-spot-bitcoin-etfs",
+          "source": "Cointelegraph",
+          "publisher": "Cointelegraph",
+          "publisher_id": "cointelegraph",
+          "tier": "2",
+          "published_at": "2026-11-20T11:35:00+00:00",
+          "date_status": "valid",
+          "role": "independent",
+          "reasons": []
+        },
+        {
+          "title": "Spot Bitcoin ETFs win SEC approval",
+          "link": "https://decrypt.co/900001/spot-bitcoin-etfs-win-sec-approval",
+          "source": "Decrypt",
+          "publisher": "Decrypt",
+          "publisher_id": "decrypt",
+          "tier": "2",
+          "published_at": "2026-11-20T11:40:00+00:00",
+          "date_status": "valid",
+          "role": "independent",
+          "reasons": []
+        }
+      ],
+      "cluster_evidence": [
+        "'SEC gives green light to spot Bitcoin ETFs in landmark decision' (Cointelegraph) joined cluster via 'SEC approves first spot Bitcoin ETF' (CoinDesk): headline similarity 0.71; shared words: approve, bitcoin, etf, sec, spot",
+        "'Spot Bitcoin ETFs win SEC approval' (Decrypt) joined cluster via 'SEC approves first spot Bitcoin ETF' (CoinDesk): headline similarity 0.83; shared words: approve, bitcoin, etf, sec, spot"
+      ],
+      "uncertainty": [],
+      "limitations": [
+        "Scores are derived from headlines (plus optional summary dollar amounts) only; article body text is not analysed.",
+        "Event detection is pattern-based: unusual wording can be missed or misread, and scope is inferred from named entities.",
+        "Dollar amounts are read in USD only; token-denominated amounts (e.g. '10,000 BTC') are not converted.",
+        "Independence of publishers is inferred from URLs, attribution and declared syndication fields, not from article text."
+      ]
+    },
+    {
+      "story_id": "0cbad8fe07bd",
+      "headline": "Hackers drain $250 million from Orbit Bridge",
+      "score": 52,
+      "attention_score": 52,
+      "significance": 22,
+      "market_impact": 7,
+      "source_credibility": 11,
+      "independent_confirmation": 2,
+      "novelty": 2,
+      "recency": 8,
+      "components": {
+        "significance": {
+          "points": 22,
+          "max_points": 30,
+          "evidence": [
+            "Event class: Security breach/exploit (base 22, matched 'hackers') [stated loss >= $100,000,000].",
+            "Security loss is already reflected in the base score (no separate amount bonus)."
+          ],
+          "details": {
+            "event_class": "security_exploit",
+            "routine": false,
+            "analysed_headline": "Hackers drain $250 million from Orbit Bridge",
+            "raw_points": 22
+          }
+        },
+        "market_impact": {
+          "points": 7,
+          "max_points": 25,
+          "evidence": [
+            "Scope: single project = 3 points (no market-wide, BTC/ETH, major stablecoin or major exchange named: treated as one project).",
+            "+4 magnitude: stated amount about $250,000,000.",
+            "+0 market mechanism: no ETF-flow, liquidation, suspension, stablecoin-liquidity, institutional or market-wide regulatory mechanism detected."
+          ],
+          "details": {
+            "routine": false,
+            "analysed_headline": "Hackers drain $250 million from Orbit Bridge",
+            "scope": "single_project",
+            "mechanism": null,
+            "raw_points": 7
+          }
+        },
+        "source_credibility": {
+          "points": 11,
+          "max_points": 15,
+          "evidence": [
+            "The Block: tier 2 (established crypto publisher) = 11 points [matched by domain].",
+            "Story takes the best counted tier: 2 = 11 points. Appearing on an external ranking page adds nothing."
+          ],
+          "details": {
+            "best_tier": "2"
+          }
+        },
+        "independent_confirmation": {
+          "points": 2,
+          "max_points": 10,
+          "evidence": [
+            "1 independent publisher(s) counted: The Block.",
+            "Table: 1 publisher=2, 2=6, 3=8, 4+=10 -> 2 point(s) for 1.",
+            "External ranking appearances are never counted as confirmation."
+          ],
+          "details": {
+            "independent_publishers": 1,
+            "conservative_count": 1,
+            "effective_count_used": 1,
+            "confidence": "not_applicable",
+            "primary_source_present": false
+          }
+        },
+        "novelty": {
+          "points": 2,
+          "max_points": 10,
+          "evidence": [
+            "Matches earlier coverage: 'Orbit Bridge hacked for $250 million' (The Block).",
+            "Repeats earlier coverage with no new amount, development, entity or event type."
+          ],
+          "details": {
+            "history_supplied": true,
+            "matched_history": [
+              "Orbit Bridge hacked for $250 million"
+            ],
+            "new_facts": [],
+            "status": "repeat_no_new_facts"
+          }
+        },
+        "recency": {
+          "points": 8,
+          "max_points": 10,
+          "evidence": [
+            "Earliest valid publication time 2026-11-20T09:00:00+00:00 is 3.00 hours before now (2026-11-20T12:00:00+00:00).",
+            "Within the 24-hour window: 8 point(s) from the age table."
+          ],
+          "details": {
+            "date_statuses": {
+              "valid": 1
+            },
+            "age_hours": 3.0
+          }
+        }
+      },
+      "classification": "HIGH_IMPORTANCE",
+      "classification_detail": {
+        "label": "HIGH_IMPORTANCE",
+        "reason": "significance 22 and not routine; BREAKING gate(s) failed: market_impact, novelty, source_support",
+        "breaking_gates": {
+          "significance": {
+            "passed": true,
+            "value": 22,
+            "required": ">= 20"
+          },
+          "market_impact": {
+            "passed": false,
+            "value": 7,
+            "required": ">= 15"
+          },
+          "novelty": {
+            "passed": false,
+            "value": 2,
+            "required": ">= 6"
+          },
+          "not_routine": {
+            "passed": true,
+            "value": "not routine",
+            "required": "not routine"
+          },
+          "source_support": {
+            "passed": false,
+            "value": {
+              "independent_publishers": 1,
+              "primary_or_tier1_source": false
+            },
+            "required": ">= 2 independent publishers OR a Tier P/Tier 1 source"
+          }
+        },
+        "high_importance_gate": {
+          "passed": true,
+          "value": {
+            "significance": 22,
+            "routine": false
+          },
+          "required": "significance >= 15 and not routine"
+        },
+        "trending_gate": {
+          "passed": false,
+          "value": 0,
+          "required": "popularity >= 50"
+        }
+      },
+      "explanation": "HIGH_IMPORTANCE (52/100); security breach/exploit; market scope: single project; 1 independent publisher; novelty: repeat no new facts; published 3.0 h ago. Gate result: significance 22 and not routine; BREAKING gate(s) failed: market_impact, novelty, source_support.",
+      "popularity": {
+        "score": 0,
+        "level": "none",
+        "threshold": 50.0,
+        "publishers": [],
+        "note": "Popularity is a separate attention indicator and is never added to the importance score.",
+        "warnings": []
+      },
+      "independent_publishers": 1,
+      "independent_publisher_names": [
+        "The Block"
+      ],
+      "independent_publishers_conservative": 1,
+      "confirmation_confidence": "not_applicable",
+      "original_publisher": "The Block",
+      "original_link": "https://www.theblock.co/post/500001/hackers-drain-250-million-from-orbit-bridge",
+      "original_published_at": "2026-11-20T09:00:00+00:00",
+      "primary_source": null,
+      "article_count": 1,
+      "duplicate_article_count": 0,
+      "syndicated_count": 0,
+      "same_publisher_duplicates": 0,
+      "entities": [],
+      "supplied_entities": [],
+      "topic": "Security",
+      "supplied_topic": "",
+      "event_class": "security_exploit",
+      "routine": false,
+      "in_window": true,
+      "window_status": "in_window",
+      "age_minutes": 180,
+      "articles": [
+        {
+          "title": "Hackers drain $250 million from Orbit Bridge",
+          "link": "https://www.theblock.co/post/500001/hackers-drain-250-million-from-orbit-bridge",
+          "source": "The Block",
+          "publisher": "The Block",
+          "publisher_id": "the_block",
+          "tier": "2",
+          "published_at": "2026-11-20T09:00:00+00:00",
+          "date_status": "valid",
+          "role": "original",
+          "reasons": []
+        }
+      ],
+      "cluster_evidence": [],
+      "uncertainty": [
+        "Single independent publisher: the story is not independently confirmed in the supplied data."
+      ],
+      "limitations": [
+        "Scores are derived from headlines (plus optional summary dollar amounts) only; article body text is not analysed.",
+        "Event detection is pattern-based: unusual wording can be missed or misread, and scope is inferred from named entities.",
+        "Dollar amounts are read in USD only; token-denominated amounts (e.g. '10,000 BTC') are not converted.",
+        "Independence of publishers is inferred from URLs, attribution and declared syndication fields, not from article text."
+      ]
+    },
+    {
+      "story_id": "f2836311fd43",
+      "headline": "Nimbus Exchange files for bankruptcy and halts withdrawals",
+      "score": 51,
+      "attention_score": 51,
+      "significance": 12,
+      "market_impact": 7,
+      "source_credibility": 11,
+      "independent_confirmation": 2,
+      "novelty": 10,
+      "recency": 9,
+      "components": {
+        "significance": {
+          "points": 12,
+          "max_points": 30,
+          "evidence": [
+            "Event class: Exchange/platform failure or suspension (base 12, matched 'files for bankruptcy') [unnamed or minor platform]."
+          ],
+          "details": {
+            "event_class": "exchange_failure",
+            "routine": false,
+            "analysed_headline": "Nimbus Exchange files for bankruptcy and halts withdrawals",
+            "raw_points": 12
+          }
+        },
+        "market_impact": {
+          "points": 7,
+          "max_points": 25,
+          "evidence": [
+            "Scope: single project = 3 points (no market-wide, BTC/ETH, major stablecoin or major exchange named: treated as one project).",
+            "+0 magnitude: no stated dollar amount of $10M or more.",
+            "+4 market mechanism: exchange or network suspension/failure."
+          ],
+          "details": {
+            "routine": false,
+            "analysed_headline": "Nimbus Exchange files for bankruptcy and halts withdrawals",
+            "scope": "single_project",
+            "mechanism": "exchange or network suspension/failure",
+            "raw_points": 7
+          }
+        },
+        "source_credibility": {
+          "points": 11,
+          "max_points": 15,
+          "evidence": [
+            "CoinDesk: tier 2 (established crypto publisher) = 11 points [matched by domain].",
+            "Story takes the best counted tier: 2 = 11 points. Appearing on an external ranking page adds nothing."
+          ],
+          "details": {
+            "best_tier": "2"
+          }
+        },
+        "independent_confirmation": {
+          "points": 2,
+          "max_points": 10,
+          "evidence": [
+            "1 independent publisher(s) counted: CoinDesk.",
+            "Table: 1 publisher=2, 2=6, 3=8, 4+=10 -> 2 point(s) for 1.",
+            "Not counted: syndicated copy article from Cointelegraph (Cointelegraph) - same long URL slug as the earlier article on coindesk.com.",
+            "Not counted: syndicated copy article from Decrypt (Decrypt) - attributes the story to CoinDesk.",
+            "External ranking appearances are never counted as confirmation."
+          ],
+          "details": {
+            "independent_publishers": 1,
+            "conservative_count": 1,
+            "effective_count_used": 1,
+            "confidence": "not_applicable",
+            "primary_source_present": false
+          }
+        },
+        "novelty": {
+          "points": 10,
+          "max_points": 10,
+          "evidence": [
+            "No match among 1 supplied earlier article(s): treated as a new event."
+          ],
+          "details": {
+            "history_supplied": true,
+            "matched_history": [],
+            "status": "new_verified"
+          }
+        },
+        "recency": {
+          "points": 9,
+          "max_points": 10,
+          "evidence": [
+            "Earliest valid publication time 2026-11-20T10:00:00+00:00 is 2.00 hours before now (2026-11-20T12:00:00+00:00).",
+            "Within the 24-hour window: 9 point(s) from the age table."
+          ],
+          "details": {
+            "date_statuses": {
+              "valid": 3
+            },
+            "age_hours": 2.0
+          }
+        }
+      },
+      "classification": "GENERAL",
+      "classification_detail": {
+        "label": "GENERAL",
+        "reason": "significance 12 is below 15 and popularity is below the trending threshold",
+        "breaking_gates": {
+          "significance": {
+            "passed": false,
+            "value": 12,
+            "required": ">= 20"
+          },
+          "market_impact": {
+            "passed": false,
+            "value": 7,
+            "required": ">= 15"
+          },
+          "novelty": {
+            "passed": true,
+            "value": 10,
+            "required": ">= 6"
+          },
+          "not_routine": {
+            "passed": true,
+            "value": "not routine",
+            "required": "not routine"
+          },
+          "source_support": {
+            "passed": false,
+            "value": {
+              "independent_publishers": 1,
+              "primary_or_tier1_source": false
+            },
+            "required": ">= 2 independent publishers OR a Tier P/Tier 1 source"
+          }
+        },
+        "high_importance_gate": {
+          "passed": false,
+          "value": {
+            "significance": 12,
+            "routine": false
+          },
+          "required": "significance >= 15 and not routine"
+        },
+        "trending_gate": {
+          "passed": false,
+          "value": 0,
+          "required": "popularity >= 50"
+        }
+      },
+      "explanation": "GENERAL (51/100); exchange/platform failure or suspension; market scope: single project; 1 independent publisher; novelty: new verified; published 2.0 h ago. Gate result: significance 12 is below 15 and popularity is below the trending threshold.",
+      "popularity": {
+        "score": 0,
+        "level": "none",
+        "threshold": 50.0,
+        "publishers": [],
+        "note": "Popularity is a separate attention indicator and is never added to the importance score.",
+        "warnings": []
+      },
+      "independent_publishers": 1,
+      "independent_publisher_names": [
+        "CoinDesk"
+      ],
+      "independent_publishers_conservative": 1,
+      "confirmation_confidence": "not_applicable",
+      "original_publisher": "CoinDesk",
+      "original_link": "https://www.coindesk.com/business/2026/11/20/nimbus-exchange-files-for-bankruptcy-and-halts-withdrawals",
+      "original_published_at": "2026-11-20T10:00:00+00:00",
+      "primary_source": null,
+      "article_count": 3,
+      "duplicate_article_count": 2,
+      "syndicated_count": 2,
+      "same_publisher_duplicates": 0,
+      "entities": [],
+      "supplied_entities": [],
+      "topic": "Exchange Risk",
+      "supplied_topic": "",
+      "event_class": "exchange_failure",
+      "routine": false,
+      "in_window": true,
+      "window_status": "in_window",
+      "age_minutes": 120,
+      "articles": [
+        {
+          "title": "Nimbus Exchange files for bankruptcy and halts withdrawals",
+          "link": "https://www.coindesk.com/business/2026/11/20/nimbus-exchange-files-for-bankruptcy-and-halts-withdrawals",
+          "source": "CoinDesk",
+          "publisher": "CoinDesk",
+          "publisher_id": "coindesk",
+          "tier": "2",
+          "published_at": "2026-11-20T10:00:00+00:00",
+          "date_status": "valid",
+          "role": "original",
+          "reasons": []
+        },
+        {
+          "title": "Nimbus Exchange files for bankruptcy and halts withdrawals",
+          "link": "https://cointelegraph.com/news/nimbus-exchange-files-for-bankruptcy-and-halts-withdrawals",
+          "source": "Cointelegraph",
+          "publisher": "Cointelegraph",
+          "publisher_id": "cointelegraph",
+          "tier": "2",
+          "published_at": "2026-11-20T10:10:00+00:00",
+          "date_status": "valid",
+          "role": "syndicated_copy",
+          "reasons": [
+            "same long URL slug as the earlier article on coindesk.com"
+          ]
+        },
+        {
+          "title": "Nimbus Exchange files for bankruptcy and halts withdrawals (via CoinDesk)",
+          "link": "https://decrypt.co/900002/nimbus-bankruptcy",
+          "source": "Decrypt",
+          "publisher": "Decrypt",
+          "publisher_id": "decrypt",
+          "tier": "2",
+          "published_at": "2026-11-20T10:20:00+00:00",
+          "date_status": "valid",
+          "role": "syndicated_copy",
+          "reasons": [
+            "attributes the story to CoinDesk"
+          ]
+        }
+      ],
+      "cluster_evidence": [
+        "'Nimbus Exchange files for bankruptcy and halts withdrawals' (Cointelegraph) joined cluster via 'Nimbus Exchange files for bankruptcy and halts withdrawals' (CoinDesk): identical headline; shared words: exchang, fil, halt, insolvent, nimbu, withdrawal",
+        "'Nimbus Exchange files for bankruptcy and halts withdrawals (via CoinDesk)' (Decrypt) joined cluster via 'Nimbus Exchange files for bankruptcy and halts withdrawals' (CoinDesk): headline similarity 0.86; shared words: exchang, fil, halt, insolvent, nimbu, withdrawal"
+      ],
+      "uncertainty": [
+        "Single independent publisher: the story is not independently confirmed in the supplied data."
+      ],
+      "limitations": [
+        "Scores are derived from headlines (plus optional summary dollar amounts) only; article body text is not analysed.",
+        "Event detection is pattern-based: unusual wording can be missed or misread, and scope is inferred from named entities.",
+        "Dollar amounts are read in USD only; token-denominated amounts (e.g. '10,000 BTC') are not converted.",
+        "Independence of publishers is inferred from URLs, attribution and declared syndication fields, not from article text."
+      ]
+    },
+    {
+      "story_id": "cab7d7c1b40e",
+      "headline": "Ethereum developers schedule network upgrade for March",
+      "score": 50,
+      "attention_score": 50,
+      "significance": 11,
+      "market_impact": 9,
+      "source_credibility": 11,
+      "independent_confirmation": 2,
+      "novelty": 10,
+      "recency": 7,
+      "components": {
+        "significance": {
+          "points": 11,
+          "max_points": 30,
+          "evidence": [
+            "Event class: Protocol upgrade/launch (base 15, matched 'network upgrade') [major chain/cue].",
+            "-4 speculative/unconfirmed wording ('schedule')."
+          ],
+          "details": {
+            "event_class": "protocol_upgrade",
+            "routine": false,
+            "analysed_headline": "Ethereum developers schedule network upgrade for March",
+            "raw_points": 11
+          }
+        },
+        "market_impact": {
+          "points": 9,
+          "max_points": 25,
+          "evidence": [
+            "Scope: btc or eth = 12 points (ethereum named).",
+            "+0 magnitude: no stated dollar amount of $10M or more.",
+            "+0 market mechanism: no ETF-flow, liquidation, suspension, stablecoin-liquidity, institutional or market-wide regulatory mechanism detected.",
+            "-3 speculative/unconfirmed wording ('schedule')."
+          ],
+          "details": {
+            "routine": false,
+            "analysed_headline": "Ethereum developers schedule network upgrade for March",
+            "scope": "btc_or_eth",
+            "mechanism": null,
+            "raw_points": 9
+          }
+        },
+        "source_credibility": {
+          "points": 11,
+          "max_points": 15,
+          "evidence": [
+            "Bitcoin Magazine: tier 2 (established crypto publisher) = 11 points [matched by domain].",
+            "Story takes the best counted tier: 2 = 11 points. Appearing on an external ranking page adds nothing."
+          ],
+          "details": {
+            "best_tier": "2"
+          }
+        },
+        "independent_confirmation": {
+          "points": 2,
+          "max_points": 10,
+          "evidence": [
+            "1 independent publisher(s) counted: Bitcoin Magazine.",
+            "Table: 1 publisher=2, 2=6, 3=8, 4+=10 -> 2 point(s) for 1.",
+            "External ranking appearances are never counted as confirmation."
+          ],
+          "details": {
+            "independent_publishers": 1,
+            "conservative_count": 1,
+            "effective_count_used": 1,
+            "confidence": "not_applicable",
+            "primary_source_present": false
+          }
+        },
+        "novelty": {
+          "points": 10,
+          "max_points": 10,
+          "evidence": [
+            "No match among 1 supplied earlier article(s): treated as a new event."
+          ],
+          "details": {
+            "history_supplied": true,
+            "matched_history": [],
+            "status": "new_verified"
+          }
+        },
+        "recency": {
+          "points": 7,
+          "max_points": 10,
+          "evidence": [
+            "Earliest valid publication time 2026-11-20T06:00:00+00:00 is 6.00 hours before now (2026-11-20T12:00:00+00:00).",
+            "Within the 24-hour window: 7 point(s) from the age table."
+          ],
+          "details": {
+            "date_statuses": {
+              "valid": 1
+            },
+            "age_hours": 6.0
+          }
+        }
+      },
+      "classification": "GENERAL",
+      "classification_detail": {
+        "label": "GENERAL",
+        "reason": "significance 11 is below 15 and popularity is below the trending threshold",
+        "breaking_gates": {
+          "significance": {
+            "passed": false,
+            "value": 11,
+            "required": ">= 20"
+          },
+          "market_impact": {
+            "passed": false,
+            "value": 9,
+            "required": ">= 15"
+          },
+          "novelty": {
+            "passed": true,
+            "value": 10,
+            "required": ">= 6"
+          },
+          "not_routine": {
+            "passed": true,
+            "value": "not routine",
+            "required": "not routine"
+          },
+          "source_support": {
+            "passed": false,
+            "value": {
+              "independent_publishers": 1,
+              "primary_or_tier1_source": false
+            },
+            "required": ">= 2 independent publishers OR a Tier P/Tier 1 source"
+          }
+        },
+        "high_importance_gate": {
+          "passed": false,
+          "value": {
+            "significance": 11,
+            "routine": false
+          },
+          "required": "significance >= 15 and not routine"
+        },
+        "trending_gate": {
+          "passed": false,
+          "value": 0,
+          "required": "popularity >= 50"
+        }
+      },
+      "explanation": "GENERAL (50/100); protocol upgrade/launch; market scope: btc or eth; 1 independent publisher; novelty: new verified; published 6.0 h ago. Gate result: significance 11 is below 15 and popularity is below the trending threshold.",
+      "popularity": {
+        "score": 0,
+        "level": "none",
+        "threshold": 50.0,
+        "publishers": [],
+        "note": "Popularity is a separate attention indicator and is never added to the importance score.",
+        "warnings": []
+      },
+      "independent_publishers": 1,
+      "independent_publisher_names": [
+        "Bitcoin Magazine"
+      ],
+      "independent_publishers_conservative": 1,
+      "confirmation_confidence": "not_applicable",
+      "original_publisher": "Bitcoin Magazine",
+      "original_link": "https://bitcoinmagazine.com/technical/ethereum-developers-schedule-upgrade",
+      "original_published_at": "2026-11-20T06:00:00+00:00",
+      "primary_source": null,
+      "article_count": 1,
+      "duplicate_article_count": 0,
+      "syndicated_count": 0,
+      "same_publisher_duplicates": 0,
+      "entities": [
+        "ethereum"
+      ],
+      "supplied_entities": [],
+      "topic": "Protocol & Network",
+      "supplied_topic": "",
+      "event_class": "protocol_upgrade",
+      "routine": false,
+      "in_window": true,
+      "window_status": "in_window",
+      "age_minutes": 360,
+      "articles": [
+        {
+          "title": "Ethereum developers schedule network upgrade for March",
+          "link": "https://bitcoinmagazine.com/technical/ethereum-developers-schedule-upgrade",
+          "source": "Bitcoin Magazine",
+          "publisher": "Bitcoin Magazine",
+          "publisher_id": "bitcoin_magazine",
+          "tier": "2",
+          "published_at": "2026-11-20T06:00:00+00:00",
+          "date_status": "valid",
+          "role": "original",
+          "reasons": []
+        }
+      ],
+      "cluster_evidence": [],
+      "uncertainty": [
+        "Single independent publisher: the story is not independently confirmed in the supplied data."
+      ],
+      "limitations": [
+        "Scores are derived from headlines (plus optional summary dollar amounts) only; article body text is not analysed.",
+        "Event detection is pattern-based: unusual wording can be missed or misread, and scope is inferred from named entities.",
+        "Dollar amounts are read in USD only; token-denominated amounts (e.g. '10,000 BTC') are not converted.",
+        "Independence of publishers is inferred from URLs, attribution and declared syndication fields, not from article text."
+      ]
+    },
+    {
+      "story_id": "1aba7ff7b719",
+      "headline": "Ethereum price falls as network fees surge",
+      "score": 37,
+      "attention_score": 37,
+      "significance": 3,
+      "market_impact": 5,
+      "source_credibility": 11,
+      "independent_confirmation": 2,
+      "novelty": 10,
+      "recency": 6,
+      "components": {
+        "significance": {
+          "points": 3,
+          "max_points": 30,
+          "evidence": [
+            "Routine reporting: ordinary price-movement report ('falls') with no event pattern.",
+            "Routine stories are capped at 5 significance points; awarded 3."
+          ],
+          "details": {
+            "event_class": "routine",
+            "routine": true,
+            "analysed_headline": "Ethereum price falls as network fees surge",
+            "cap_applied": true
+          }
+        },
+        "market_impact": {
+          "points": 5,
+          "max_points": 25,
+          "evidence": [
+            "Scope: btc or eth = 12 points (ethereum named).",
+            "+0 magnitude: no stated dollar amount of $10M or more.",
+            "+0 market mechanism: no ETF-flow, liquidation, suspension, stablecoin-liquidity, institutional or market-wide regulatory mechanism detected.",
+            "Routine story: market impact capped at 5 (was 12)."
+          ],
+          "details": {
+            "routine": true,
+            "analysed_headline": "Ethereum price falls as network fees surge",
+            "scope": "btc_or_eth",
+            "mechanism": null,
+            "cap_applied": true,
+            "raw_points": 12
+          }
+        },
+        "source_credibility": {
+          "points": 11,
+          "max_points": 15,
+          "evidence": [
+            "CryptoSlate: tier 2 (established crypto publisher) = 11 points [matched by domain].",
+            "Story takes the best counted tier: 2 = 11 points. Appearing on an external ranking page adds nothing."
+          ],
+          "details": {
+            "best_tier": "2"
+          }
+        },
+        "independent_confirmation": {
+          "points": 2,
+          "max_points": 10,
+          "evidence": [
+            "1 independent publisher(s) counted: CryptoSlate.",
+            "Table: 1 publisher=2, 2=6, 3=8, 4+=10 -> 2 point(s) for 1.",
+            "External ranking appearances are never counted as confirmation."
+          ],
+          "details": {
+            "independent_publishers": 1,
+            "conservative_count": 1,
+            "effective_count_used": 1,
+            "confidence": "not_applicable",
+            "primary_source_present": false
+          }
+        },
+        "novelty": {
+          "points": 10,
+          "max_points": 10,
+          "evidence": [
+            "No match among 1 supplied earlier article(s): treated as a new event."
+          ],
+          "details": {
+            "history_supplied": true,
+            "matched_history": [],
+            "status": "new_verified"
+          }
+        },
+        "recency": {
+          "points": 6,
+          "max_points": 10,
+          "evidence": [
+            "Earliest valid publication time 2026-11-20T05:45:00+00:00 is 6.25 hours before now (2026-11-20T12:00:00+00:00).",
+            "Within the 24-hour window: 6 point(s) from the age table."
+          ],
+          "details": {
+            "date_statuses": {
+              "valid": 1
+            },
+            "age_hours": 6.25
+          }
+        }
+      },
+      "classification": "ROUTINE",
+      "classification_detail": {
+        "label": "ROUTINE",
+        "reason": "routine reporting",
+        "breaking_gates": {
+          "significance": {
+            "passed": false,
+            "value": 3,
+            "required": ">= 20"
+          },
+          "market_impact": {
+            "passed": false,
+            "value": 5,
+            "required": ">= 15"
+          },
+          "novelty": {
+            "passed": true,
+            "value": 10,
+            "required": ">= 6"
+          },
+          "not_routine": {
+            "passed": false,
+            "value": "routine",
+            "required": "not routine"
+          },
+          "source_support": {
+            "passed": false,
+            "value": {
+              "independent_publishers": 1,
+              "primary_or_tier1_source": false
+            },
+            "required": ">= 2 independent publishers OR a Tier P/Tier 1 source"
+          }
+        },
+        "high_importance_gate": {
+          "passed": false,
+          "value": {
+            "significance": 3,
+            "routine": true
+          },
+          "required": "significance >= 15 and not routine"
+        },
+        "trending_gate": {
+          "passed": false,
+          "value": 0,
+          "required": "popularity >= 50"
+        }
+      },
+      "explanation": "ROUTINE (37/100); routine reporting; market scope: btc or eth; 1 independent publisher; novelty: new verified; published 6.2 h ago. Gate result: routine reporting.",
+      "popularity": {
+        "score": 0,
+        "level": "none",
+        "threshold": 50.0,
+        "publishers": [],
+        "note": "Popularity is a separate attention indicator and is never added to the importance score.",
+        "warnings": []
+      },
+      "independent_publishers": 1,
+      "independent_publisher_names": [
+        "CryptoSlate"
+      ],
+      "independent_publishers_conservative": 1,
+      "confirmation_confidence": "not_applicable",
+      "original_publisher": "CryptoSlate",
+      "original_link": "https://cryptoslate.com/ethereum-price-falls-fees-surge",
+      "original_published_at": "2026-11-20T05:45:00+00:00",
+      "primary_source": null,
+      "article_count": 1,
+      "duplicate_article_count": 0,
+      "syndicated_count": 0,
+      "same_publisher_duplicates": 0,
+      "entities": [
+        "ethereum"
+      ],
+      "supplied_entities": [],
+      "topic": "Market Commentary",
+      "supplied_topic": "",
+      "event_class": "routine",
+      "routine": true,
+      "in_window": true,
+      "window_status": "in_window",
+      "age_minutes": 375,
+      "articles": [
+        {
+          "title": "Ethereum price falls as network fees surge",
+          "link": "https://cryptoslate.com/ethereum-price-falls-fees-surge",
+          "source": "CryptoSlate",
+          "publisher": "CryptoSlate",
+          "publisher_id": "cryptoslate",
+          "tier": "2",
+          "published_at": "2026-11-20T05:45:00+00:00",
+          "date_status": "valid",
+          "role": "original",
+          "reasons": []
+        }
+      ],
+      "cluster_evidence": [],
+      "uncertainty": [
+        "Single independent publisher: the story is not independently confirmed in the supplied data."
+      ],
+      "limitations": [
+        "Scores are derived from headlines (plus optional summary dollar amounts) only; article body text is not analysed.",
+        "Event detection is pattern-based: unusual wording can be missed or misread, and scope is inferred from named entities.",
+        "Dollar amounts are read in USD only; token-denominated amounts (e.g. '10,000 BTC') are not converted.",
+        "Independence of publishers is inferred from URLs, attribution and declared syndication fields, not from article text."
+      ]
+    },
+    {
+      "story_id": "46c322ac2fed",
+      "headline": "Bitcoin price prediction: BTC could hit $150K by December",
+      "score": 35,
+      "attention_score": 35,
+      "significance": 3,
+      "market_impact": 5,
+      "source_credibility": 7,
+      "independent_confirmation": 2,
+      "novelty": 10,
+      "recency": 8,
+      "components": {
+        "significance": {
+          "points": 3,
+          "max_points": 30,
+          "evidence": [
+            "Routine reporting: commentary/prediction/recap pattern 'price prediction'.",
+            "Routine stories are capped at 5 significance points; awarded 3."
+          ],
+          "details": {
+            "event_class": "routine",
+            "routine": true,
+            "analysed_headline": "Bitcoin price prediction: BTC could hit $150K by December",
+            "cap_applied": true
+          }
+        },
+        "market_impact": {
+          "points": 5,
+          "max_points": 25,
+          "evidence": [
+            "Scope: btc or eth = 12 points (bitcoin named).",
+            "+0 magnitude: no stated dollar amount of $10M or more.",
+            "+0 market mechanism: no ETF-flow, liquidation, suspension, stablecoin-liquidity, institutional or market-wide regulatory mechanism detected.",
+            "-3 speculative/unconfirmed wording ('could').",
+            "Routine story: market impact capped at 5 (was 9)."
+          ],
+          "details": {
+            "routine": true,
+            "analysed_headline": "Bitcoin price prediction: BTC could hit $150K by December",
+            "scope": "btc_or_eth",
+            "mechanism": null,
+            "cap_applied": true,
+            "raw_points": 9
+          }
+        },
+        "source_credibility": {
+          "points": 7,
+          "max_points": 15,
+          "evidence": [
+            "NewsBTC: tier 3 (less established publisher) = 7 points [matched by domain].",
+            "Story takes the best counted tier: 3 = 7 points. Appearing on an external ranking page adds nothing."
+          ],
+          "details": {
+            "best_tier": "3"
+          }
+        },
+        "independent_confirmation": {
+          "points": 2,
+          "max_points": 10,
+          "evidence": [
+            "1 independent publisher(s) counted: NewsBTC.",
+            "Table: 1 publisher=2, 2=6, 3=8, 4+=10 -> 2 point(s) for 1.",
+            "External ranking appearances are never counted as confirmation."
+          ],
+          "details": {
+            "independent_publishers": 1,
+            "conservative_count": 1,
+            "effective_count_used": 1,
+            "confidence": "not_applicable",
+            "primary_source_present": false
+          }
+        },
+        "novelty": {
+          "points": 10,
+          "max_points": 10,
+          "evidence": [
+            "No match among 1 supplied earlier article(s): treated as a new event."
+          ],
+          "details": {
+            "history_supplied": true,
+            "matched_history": [],
+            "status": "new_verified"
+          }
+        },
+        "recency": {
+          "points": 8,
+          "max_points": 10,
+          "evidence": [
+            "Earliest valid publication time 2026-11-20T08:30:00+00:00 is 3.50 hours before now (2026-11-20T12:00:00+00:00).",
+            "Within the 24-hour window: 8 point(s) from the age table."
+          ],
+          "details": {
+            "date_statuses": {
+              "valid": 1
+            },
+            "age_hours": 3.5
+          }
+        }
+      },
+      "classification": "TRENDING",
+      "classification_detail": {
+        "label": "TRENDING",
+        "reason": "popularity 75 >= 50 (attention only; says nothing about importance)",
+        "breaking_gates": {
+          "significance": {
+            "passed": false,
+            "value": 3,
+            "required": ">= 20"
+          },
+          "market_impact": {
+            "passed": false,
+            "value": 5,
+            "required": ">= 15"
+          },
+          "novelty": {
+            "passed": true,
+            "value": 10,
+            "required": ">= 6"
+          },
+          "not_routine": {
+            "passed": false,
+            "value": "routine",
+            "required": "not routine"
+          },
+          "source_support": {
+            "passed": false,
+            "value": {
+              "independent_publishers": 1,
+              "primary_or_tier1_source": false
+            },
+            "required": ">= 2 independent publishers OR a Tier P/Tier 1 source"
+          }
+        },
+        "high_importance_gate": {
+          "passed": false,
+          "value": {
+            "significance": 3,
+            "routine": true
+          },
+          "required": "significance >= 15 and not routine"
+        },
+        "trending_gate": {
+          "passed": true,
+          "value": 75.0,
+          "required": "popularity >= 50"
+        }
+      },
+      "explanation": "TRENDING (35/100); routine reporting; market scope: btc or eth; 1 independent publisher; novelty: new verified; published 3.5 h ago. Gate result: popularity 75 >= 50 (attention only; says nothing about importance).",
+      "popularity": {
+        "score": 75.0,
+        "level": "trending",
+        "threshold": 50.0,
+        "publishers": [
+          {
+            "publisher": "The Block",
+            "publisher_id": "the_block",
+            "site": "The Block",
+            "signal_type": "Featured Stories",
+            "points": 25.0,
+            "matched_headline": "Bitcoin price prediction: BTC could hit $150K by December",
+            "also_in_rss": false
+          },
+          {
+            "publisher": "Yahoo Finance",
+            "publisher_id": "unlisted:yahoofinance",
+            "site": "Yahoo Finance",
+            "signal_type": "Top Stories",
+            "points": 25.0,
+            "matched_headline": "Bitcoin price prediction: BTC could hit $150K by December",
+            "also_in_rss": false
+          },
+          {
+            "publisher": "U.Today",
+            "publisher_id": "utoday",
+            "site": "U.Today",
+            "signal_type": "Hot Stories",
+            "points": 25.0,
+            "matched_headline": "Bitcoin price prediction: BTC could hit $150K by December",
+            "also_in_rss": false
+          }
+        ],
+        "note": "Popularity is a separate attention indicator and is never added to the importance score.",
+        "warnings": []
+      },
+      "independent_publishers": 1,
+      "independent_publisher_names": [
+        "NewsBTC"
+      ],
+      "independent_publishers_conservative": 1,
+      "confirmation_confidence": "not_applicable",
+      "original_publisher": "NewsBTC",
+      "original_link": "https://www.newsbtc.com/analysis/bitcoin-price-prediction-btc-150k",
+      "original_published_at": "2026-11-20T08:30:00+00:00",
+      "primary_source": null,
+      "article_count": 1,
+      "duplicate_article_count": 0,
+      "syndicated_count": 0,
+      "same_publisher_duplicates": 0,
+      "entities": [
+        "bitcoin"
+      ],
+      "supplied_entities": [],
+      "topic": "Market Commentary",
+      "supplied_topic": "",
+      "event_class": "routine",
+      "routine": true,
+      "in_window": true,
+      "window_status": "in_window",
+      "age_minutes": 210,
+      "articles": [
+        {
+          "title": "Bitcoin price prediction: BTC could hit $150K by December",
+          "link": "https://www.newsbtc.com/analysis/bitcoin-price-prediction-btc-150k",
+          "source": "NewsBTC",
+          "publisher": "NewsBTC",
+          "publisher_id": "newsbtc",
+          "tier": "3",
+          "published_at": "2026-11-20T08:30:00+00:00",
+          "date_status": "valid",
+          "role": "original",
+          "reasons": []
+        }
+      ],
+      "cluster_evidence": [],
+      "uncertainty": [
+        "Single independent publisher: the story is not independently confirmed in the supplied data."
+      ],
+      "limitations": [
+        "Scores are derived from headlines (plus optional summary dollar amounts) only; article body text is not analysed.",
+        "Event detection is pattern-based: unusual wording can be missed or misread, and scope is inferred from named entities.",
+        "Dollar amounts are read in USD only; token-denominated amounts (e.g. '10,000 BTC') are not converted.",
+        "Independence of publishers is inferred from URLs, attribution and declared syndication fields, not from article text."
+      ]
+    },
+    {
+      "story_id": "96a3738c520d",
+      "headline": "Helio Protocol validators halt network after consensus bug",
+      "score": 35,
+      "attention_score": 35,
+      "significance": 10,
+      "market_impact": 7,
+      "source_credibility": 11,
+      "independent_confirmation": 2,
+      "novelty": 5,
+      "recency": 0,
+      "components": {
+        "significance": {
+          "points": 10,
+          "max_points": 30,
+          "evidence": [
+            "Event class: Network outage or failure (base 10, matched 'halt') [minor chain]."
+          ],
+          "details": {
+            "event_class": "network_failure",
+            "routine": false,
+            "analysed_headline": "Helio Protocol validators halt network after consensus bug",
+            "raw_points": 10
+          }
+        },
+        "market_impact": {
+          "points": 7,
+          "max_points": 25,
+          "evidence": [
+            "Scope: single project = 3 points (no market-wide, BTC/ETH, major stablecoin or major exchange named: treated as one project).",
+            "+0 magnitude: no stated dollar amount of $10M or more.",
+            "+4 market mechanism: exchange or network suspension/failure."
+          ],
+          "details": {
+            "routine": false,
+            "analysed_headline": "Helio Protocol validators halt network after consensus bug",
+            "scope": "single_project",
+            "mechanism": "exchange or network suspension/failure",
+            "raw_points": 7
+          }
+        },
+        "source_credibility": {
+          "points": 11,
+          "max_points": 15,
+          "evidence": [
+            "Cointelegraph: tier 2 (established crypto publisher) = 11 points [matched by domain].",
+            "Story takes the best counted tier: 2 = 11 points. Appearing on an external ranking page adds nothing."
+          ],
+          "details": {
+            "best_tier": "2"
+          }
+        },
+        "independent_confirmation": {
+          "points": 2,
+          "max_points": 10,
+          "evidence": [
+            "1 independent publisher(s) counted: Cointelegraph.",
+            "Table: 1 publisher=2, 2=6, 3=8, 4+=10 -> 2 point(s) for 1.",
+            "External ranking appearances are never counted as confirmation."
+          ],
+          "details": {
+            "independent_publishers": 1,
+            "conservative_count": 1,
+            "effective_count_used": 1,
+            "confidence": "not_applicable",
+            "primary_source_present": false
+          }
+        },
+        "novelty": {
+          "points": 5,
+          "max_points": 10,
+          "evidence": [
+            "No match among 1 supplied earlier article(s): treated as a new event.",
+            "Age cap: novelty limited to 5 because no valid publication time, so the age of the story is unknown."
+          ],
+          "details": {
+            "history_supplied": true,
+            "matched_history": [],
+            "status": "new_verified"
+          }
+        },
+        "recency": {
+          "points": 0,
+          "max_points": 10,
+          "evidence": [
+            "No valid publication time (missing x1): recency is 0. An unknown time is never treated as newly published."
+          ],
+          "details": {
+            "date_statuses": {
+              "missing": 1
+            },
+            "age_hours": null
+          }
+        }
+      },
+      "classification": "GENERAL",
+      "classification_detail": {
+        "label": "GENERAL",
+        "reason": "significance 10 is below 15 and popularity is below the trending threshold",
+        "breaking_gates": {
+          "significance": {
+            "passed": false,
+            "value": 10,
+            "required": ">= 20"
+          },
+          "market_impact": {
+            "passed": false,
+            "value": 7,
+            "required": ">= 15"
+          },
+          "novelty": {
+            "passed": false,
+            "value": 5,
+            "required": ">= 6"
+          },
+          "not_routine": {
+            "passed": true,
+            "value": "not routine",
+            "required": "not routine"
+          },
+          "source_support": {
+            "passed": false,
+            "value": {
+              "independent_publishers": 1,
+              "primary_or_tier1_source": false
+            },
+            "required": ">= 2 independent publishers OR a Tier P/Tier 1 source"
+          }
+        },
+        "high_importance_gate": {
+          "passed": false,
+          "value": {
+            "significance": 10,
+            "routine": false
+          },
+          "required": "significance >= 15 and not routine"
+        },
+        "trending_gate": {
+          "passed": false,
+          "value": 0,
+          "required": "popularity >= 50"
+        }
+      },
+      "explanation": "GENERAL (35/100); network outage or failure; market scope: single project; 1 independent publisher; novelty: new verified; publication time unknown. Gate result: significance 10 is below 15 and popularity is below the trending threshold.",
+      "popularity": {
+        "score": 0,
+        "level": "none",
+        "threshold": 50.0,
+        "publishers": [],
+        "note": "Popularity is a separate attention indicator and is never added to the importance score.",
+        "warnings": []
+      },
+      "independent_publishers": 1,
+      "independent_publisher_names": [
+        "Cointelegraph"
+      ],
+      "independent_publishers_conservative": 1,
+      "confirmation_confidence": "not_applicable",
+      "original_publisher": "Cointelegraph",
+      "original_link": "https://cointelegraph.com/news/helio-protocol-validators-halt-network",
+      "original_published_at": null,
+      "primary_source": null,
+      "article_count": 1,
+      "duplicate_article_count": 0,
+      "syndicated_count": 0,
+      "same_publisher_duplicates": 0,
+      "entities": [],
+      "supplied_entities": [],
+      "topic": "Protocol & Network",
+      "supplied_topic": "",
+      "event_class": "network_failure",
+      "routine": false,
+      "in_window": null,
+      "window_status": "unknown_date",
+      "age_minutes": null,
+      "articles": [
+        {
+          "title": "Helio Protocol validators halt network after consensus bug",
+          "link": "https://cointelegraph.com/news/helio-protocol-validators-halt-network",
+          "source": "Cointelegraph",
+          "publisher": "Cointelegraph",
+          "publisher_id": "cointelegraph",
+          "tier": "2",
+          "published_at": null,
+          "date_status": "missing",
+          "role": "original",
+          "reasons": []
+        }
+      ],
+      "cluster_evidence": [],
+      "uncertainty": [
+        "No valid publication time: recency is 0 and novelty is capped at 5.",
+        "Single independent publisher: the story is not independently confirmed in the supplied data."
+      ],
+      "limitations": [
+        "Scores are derived from headlines (plus optional summary dollar amounts) only; article body text is not analysed.",
+        "Event detection is pattern-based: unusual wording can be missed or misread, and scope is inferred from named entities.",
+        "Dollar amounts are read in USD only; token-denominated amounts (e.g. '10,000 BTC') are not converted.",
+        "Independence of publishers is inferred from URLs, attribution and declared syndication fields, not from article text."
+      ]
+    },
+    {
+      "story_id": "7c9c31c82c47",
+      "headline": "Crypto market recap: Bitcoin and Ether hold steady",
+      "score": 27,
+      "attention_score": 27,
+      "significance": 3,
+      "market_impact": 5,
+      "source_credibility": 7,
+      "independent_confirmation": 2,
+      "novelty": 3,
+      "recency": 7,
+      "components": {
+        "significance": {
+          "points": 3,
+          "max_points": 30,
+          "evidence": [
+            "Routine reporting: commentary/prediction/recap pattern 'market recap'.",
+            "Routine stories are capped at 5 significance points; awarded 3."
+          ],
+          "details": {
+            "event_class": "routine",
+            "routine": true,
+            "analysed_headline": "Crypto market recap: Bitcoin and Ether hold steady",
+            "cap_applied": true
+          }
+        },
+        "market_impact": {
+          "points": 5,
+          "max_points": 25,
+          "evidence": [
+            "Scope: market wide = 15 points (market-wide wording ('crypto market')).",
+            "+0 magnitude: no stated dollar amount of $10M or more.",
+            "+0 market mechanism: no ETF-flow, liquidation, suspension, stablecoin-liquidity, institutional or market-wide regulatory mechanism detected.",
+            "Routine story: market impact capped at 5 (was 15)."
+          ],
+          "details": {
+            "routine": true,
+            "analysed_headline": "Crypto market recap: Bitcoin and Ether hold steady",
+            "scope": "market_wide",
+            "mechanism": null,
+            "cap_applied": true,
+            "raw_points": 15
+          }
+        },
+        "source_credibility": {
+          "points": 7,
+          "max_points": 15,
+          "evidence": [
+            "CryptoPotato: tier 3 (less established publisher) = 7 points [matched by domain].",
+            "Story takes the best counted tier: 3 = 7 points. Appearing on an external ranking page adds nothing."
+          ],
+          "details": {
+            "best_tier": "3"
+          }
+        },
+        "independent_confirmation": {
+          "points": 2,
+          "max_points": 10,
+          "evidence": [
+            "1 independent publisher(s) counted: CryptoPotato.",
+            "Table: 1 publisher=2, 2=6, 3=8, 4+=10 -> 2 point(s) for 1.",
+            "External ranking appearances are never counted as confirmation."
+          ],
+          "details": {
+            "independent_publishers": 1,
+            "conservative_count": 1,
+            "effective_count_used": 1,
+            "confidence": "not_applicable",
+            "primary_source_present": false
+          }
+        },
+        "novelty": {
+          "points": 3,
+          "max_points": 10,
+          "evidence": [
+            "Recycled-story wording ('recap'); no earlier coverage supplied to confirm."
+          ],
+          "details": {
+            "history_supplied": true,
+            "matched_history": [],
+            "status": "recycled_cue"
+          }
+        },
+        "recency": {
+          "points": 7,
+          "max_points": 10,
+          "evidence": [
+            "Earliest valid publication time 2026-11-20T07:00:00+00:00 is 5.00 hours before now (2026-11-20T12:00:00+00:00).",
+            "Within the 24-hour window: 7 point(s) from the age table."
+          ],
+          "details": {
+            "date_statuses": {
+              "valid": 1
+            },
+            "age_hours": 5.0
+          }
+        }
+      },
+      "classification": "ROUTINE",
+      "classification_detail": {
+        "label": "ROUTINE",
+        "reason": "routine reporting",
+        "breaking_gates": {
+          "significance": {
+            "passed": false,
+            "value": 3,
+            "required": ">= 20"
+          },
+          "market_impact": {
+            "passed": false,
+            "value": 5,
+            "required": ">= 15"
+          },
+          "novelty": {
+            "passed": false,
+            "value": 3,
+            "required": ">= 6"
+          },
+          "not_routine": {
+            "passed": false,
+            "value": "routine",
+            "required": "not routine"
+          },
+          "source_support": {
+            "passed": false,
+            "value": {
+              "independent_publishers": 1,
+              "primary_or_tier1_source": false
+            },
+            "required": ">= 2 independent publishers OR a Tier P/Tier 1 source"
+          }
+        },
+        "high_importance_gate": {
+          "passed": false,
+          "value": {
+            "significance": 3,
+            "routine": true
+          },
+          "required": "significance >= 15 and not routine"
+        },
+        "trending_gate": {
+          "passed": false,
+          "value": 0,
+          "required": "popularity >= 50"
+        }
+      },
+      "explanation": "ROUTINE (27/100); routine reporting; market scope: market wide; 1 independent publisher; novelty: recycled cue; published 5.0 h ago. Gate result: routine reporting.",
+      "popularity": {
+        "score": 0,
+        "level": "none",
+        "threshold": 50.0,
+        "publishers": [],
+        "note": "Popularity is a separate attention indicator and is never added to the importance score.",
+        "warnings": []
+      },
+      "independent_publishers": 1,
+      "independent_publisher_names": [
+        "CryptoPotato"
+      ],
+      "independent_publishers_conservative": 1,
+      "confirmation_confidence": "not_applicable",
+      "original_publisher": "CryptoPotato",
+      "original_link": "https://cryptopotato.com/market-recap-bitcoin-ether-hold-steady",
+      "original_published_at": "2026-11-20T07:00:00+00:00",
+      "primary_source": null,
+      "article_count": 1,
+      "duplicate_article_count": 0,
+      "syndicated_count": 0,
+      "same_publisher_duplicates": 0,
+      "entities": [
+        "bitcoin",
+        "ethereum"
+      ],
+      "supplied_entities": [],
+      "topic": "Market Commentary",
+      "supplied_topic": "",
+      "event_class": "routine",
+      "routine": true,
+      "in_window": true,
+      "window_status": "in_window",
+      "age_minutes": 300,
+      "articles": [
+        {
+          "title": "Crypto market recap: Bitcoin and Ether hold steady",
+          "link": "https://cryptopotato.com/market-recap-bitcoin-ether-hold-steady",
+          "source": "CryptoPotato",
+          "publisher": "CryptoPotato",
+          "publisher_id": "cryptopotato",
+          "tier": "3",
+          "published_at": "2026-11-20T07:00:00+00:00",
+          "date_status": "valid",
+          "role": "original",
+          "reasons": []
+        }
+      ],
+      "cluster_evidence": [],
+      "uncertainty": [
+        "Single independent publisher: the story is not independently confirmed in the supplied data."
+      ],
+      "limitations": [
+        "Scores are derived from headlines (plus optional summary dollar amounts) only; article body text is not analysed.",
+        "Event detection is pattern-based: unusual wording can be missed or misread, and scope is inferred from named entities.",
+        "Dollar amounts are read in USD only; token-denominated amounts (e.g. '10,000 BTC') are not converted.",
+        "Independence of publishers is inferred from URLs, attribution and declared syndication fields, not from article text."
+      ]
+    },
+    {
+      "story_id": "8c169b3a5b1d",
+      "headline": "Orbit Bridge relaunches after audit",
+      "score": 21,
+      "attention_score": 21,
+      "significance": 3,
+      "market_impact": 3,
+      "source_credibility": 11,
+      "independent_confirmation": 2,
+      "novelty": 2,
+      "recency": 0,
+      "components": {
+        "significance": {
+          "points": 3,
+          "max_points": 30,
+          "evidence": [
+            "No recognised event pattern in the headline: base 3."
+          ],
+          "details": {
+            "event_class": "unclassified",
+            "routine": false,
+            "analysed_headline": "Orbit Bridge relaunches after audit",
+            "raw_points": 3
+          }
+        },
+        "market_impact": {
+          "points": 3,
+          "max_points": 25,
+          "evidence": [
+            "Scope: single project = 3 points (no market-wide, BTC/ETH, major stablecoin or major exchange named: treated as one project).",
+            "+0 magnitude: no stated dollar amount of $10M or more.",
+            "+0 market mechanism: no ETF-flow, liquidation, suspension, stablecoin-liquidity, institutional or market-wide regulatory mechanism detected."
+          ],
+          "details": {
+            "routine": false,
+            "analysed_headline": "Orbit Bridge relaunches after audit",
+            "scope": "single_project",
+            "mechanism": null,
+            "raw_points": 3
+          }
+        },
+        "source_credibility": {
+          "points": 11,
+          "max_points": 15,
+          "evidence": [
+            "Decrypt: tier 2 (established crypto publisher) = 11 points [matched by domain].",
+            "Story takes the best counted tier: 2 = 11 points. Appearing on an external ranking page adds nothing."
+          ],
+          "details": {
+            "best_tier": "2"
+          }
+        },
+        "independent_confirmation": {
+          "points": 2,
+          "max_points": 10,
+          "evidence": [
+            "1 independent publisher(s) counted: Decrypt.",
+            "Table: 1 publisher=2, 2=6, 3=8, 4+=10 -> 2 point(s) for 1.",
+            "External ranking appearances are never counted as confirmation."
+          ],
+          "details": {
+            "independent_publishers": 1,
+            "conservative_count": 1,
+            "effective_count_used": 1,
+            "confidence": "not_applicable",
+            "primary_source_present": false
+          }
+        },
+        "novelty": {
+          "points": 2,
+          "max_points": 10,
+          "evidence": [
+            "No match among 1 supplied earlier article(s): treated as a new event.",
+            "Age cap: novelty limited to 2 because story is 51.0 hours old (>48h)."
+          ],
+          "details": {
+            "history_supplied": true,
+            "matched_history": [],
+            "status": "new_verified"
+          }
+        },
+        "recency": {
+          "points": 0,
+          "max_points": 10,
+          "evidence": [
+            "Earliest valid publication time 2026-11-18T09:00:00+00:00 is 51.00 hours before now (2026-11-20T12:00:00+00:00).",
+            "Older than the 24-hour window: recency 0."
+          ],
+          "details": {
+            "date_statuses": {
+              "valid": 1
+            },
+            "age_hours": 51.0
+          }
+        }
+      },
+      "classification": "GENERAL",
+      "classification_detail": {
+        "label": "GENERAL",
+        "reason": "significance 3 is below 15 and popularity is below the trending threshold",
+        "breaking_gates": {
+          "significance": {
+            "passed": false,
+            "value": 3,
+            "required": ">= 20"
+          },
+          "market_impact": {
+            "passed": false,
+            "value": 3,
+            "required": ">= 15"
+          },
+          "novelty": {
+            "passed": false,
+            "value": 2,
+            "required": ">= 6"
+          },
+          "not_routine": {
+            "passed": true,
+            "value": "not routine",
+            "required": "not routine"
+          },
+          "source_support": {
+            "passed": false,
+            "value": {
+              "independent_publishers": 1,
+              "primary_or_tier1_source": false
+            },
+            "required": ">= 2 independent publishers OR a Tier P/Tier 1 source"
+          }
+        },
+        "high_importance_gate": {
+          "passed": false,
+          "value": {
+            "significance": 3,
+            "routine": false
+          },
+          "required": "significance >= 15 and not routine"
+        },
+        "trending_gate": {
+          "passed": false,
+          "value": 0,
+          "required": "popularity >= 50"
+        }
+      },
+      "explanation": "GENERAL (21/100); no recognised event pattern; market scope: single project; 1 independent publisher; novelty: new verified; published 51.0 h ago. Gate result: significance 3 is below 15 and popularity is below the trending threshold.",
+      "popularity": {
+        "score": 0,
+        "level": "none",
+        "threshold": 50.0,
+        "publishers": [],
+        "note": "Popularity is a separate attention indicator and is never added to the importance score.",
+        "warnings": []
+      },
+      "independent_publishers": 1,
+      "independent_publisher_names": [
+        "Decrypt"
+      ],
+      "independent_publishers_conservative": 1,
+      "confirmation_confidence": "not_applicable",
+      "original_publisher": "Decrypt",
+      "original_link": "https://decrypt.co/900003/orbit-bridge-relaunches",
+      "original_published_at": "2026-11-18T09:00:00+00:00",
+      "primary_source": null,
+      "article_count": 1,
+      "duplicate_article_count": 0,
+      "syndicated_count": 0,
+      "same_publisher_duplicates": 0,
+      "entities": [],
+      "supplied_entities": [],
+      "topic": "General Crypto",
+      "supplied_topic": "",
+      "event_class": "unclassified",
+      "routine": false,
+      "in_window": false,
+      "window_status": "outside_window",
+      "age_minutes": 3060,
+      "articles": [
+        {
+          "title": "Orbit Bridge relaunches after audit",
+          "link": "https://decrypt.co/900003/orbit-bridge-relaunches",
+          "source": "Decrypt",
+          "publisher": "Decrypt",
+          "publisher_id": "decrypt",
+          "tier": "2",
+          "published_at": "2026-11-18T09:00:00+00:00",
+          "date_status": "valid",
+          "role": "original",
+          "reasons": []
+        }
+      ],
+      "cluster_evidence": [],
+      "uncertainty": [
+        "Single independent publisher: the story is not independently confirmed in the supplied data."
+      ],
+      "limitations": [
+        "Scores are derived from headlines (plus optional summary dollar amounts) only; article body text is not analysed.",
+        "Event detection is pattern-based: unusual wording can be missed or misread, and scope is inferred from named entities.",
+        "Dollar amounts are read in USD only; token-denominated amounts (e.g. '10,000 BTC') are not converted.",
+        "Independence of publishers is inferred from URLs, attribution and declared syndication fields, not from article text."
+      ]
+    }
+  ],
+  "excluded_out_of_window": 0,
+  "skipped_inputs": []
+}

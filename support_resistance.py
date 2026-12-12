@@ -4,7 +4,7 @@ support_resistance.py — BTC support/resistance from Binance OHLCV.
 Daily (1d): major structure from swing highs/lows of daily high/low.
 4-hour (4h): nearer-term structure from 4h high/low swings.
 
-Primary host: data-api.binance.vision (avoids api.binance.com geo-blocks and CoinGecko 429).
+Primary host: api.binance.com, then data-api.binance.vision as fallback (the vision host was timing out).
 Levels are not invented; on failure returns ok=False.
 """
 from __future__ import annotations
@@ -17,8 +17,8 @@ import requests
 logger = logging.getLogger(__name__)
 TIMEOUT = 15
 HEADERS = {"User-Agent": "crypto-app-home/1.0"}
-BINANCE_KLINES = "https://data-api.binance.vision/api/v3/klines"
-BINANCE_KLINES_FALLBACK = "https://api.binance.com/api/v3/klines"   # tried only if the primary host fails
+BINANCE_KLINES = "https://api.binance.com/api/v3/klines"
+BINANCE_KLINES_FALLBACK = "https://data-api.binance.vision/api/v3/klines"   # tried only if the primary host fails
 SYMBOL = "BTCUSDT"
 
 
@@ -91,7 +91,7 @@ def _valid_candles(rows) -> Optional[Tuple[List[float], List[float], List[float]
 
 
 def _fetch_ohlc(interval: str, limit: int):
-    """Binance BTCUSDT candles. Primary host first, then api.binance.com. None if neither gives clean data."""
+    """Binance BTCUSDT candles. Primary host (api.binance.com) first, then data-api.binance.vision. None if neither gives clean data."""
     for url in (BINANCE_KLINES, BINANCE_KLINES_FALLBACK):
         try:
             r = requests.get(

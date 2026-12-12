@@ -1,0 +1,28 @@
+{
+  "_note": "FICTIONAL TEST DATA. Headlines, publishers' stories, ranking lists and history are invented for illustration only.",
+  "now": "2026-11-20T12:00:00+00:00",
+  "articles": [
+    {"title": "SEC approves first spot Bitcoin ETF", "link": "https://www.coindesk.com/policy/2026/11/20/sec-approves-first-spot-bitcoin-etf?utm_source=rss", "source": "CoinDesk", "pub_dt": "2026-11-20T11:30:00+00:00", "weight": 5},
+    {"title": "SEC gives green light to spot Bitcoin ETFs in landmark decision", "link": "https://cointelegraph.com/news/sec-green-light-spot-bitcoin-etfs", "source": "Cointelegraph", "pub_dt": "2026-11-20T11:35:00+00:00"},
+    {"title": "Spot Bitcoin ETFs win SEC approval", "link": "https://decrypt.co/900001/spot-bitcoin-etfs-win-sec-approval", "source": "Decrypt", "pub_dt": "2026-11-20T11:40:00+00:00"},
+    {"title": "Nimbus Exchange files for bankruptcy and halts withdrawals", "link": "https://www.coindesk.com/business/2026/11/20/nimbus-exchange-files-for-bankruptcy-and-halts-withdrawals", "source": "CoinDesk", "pub_dt": "2026-11-20T10:00:00+00:00"},
+    {"title": "Nimbus Exchange files for bankruptcy and halts withdrawals", "link": "https://cointelegraph.com/news/nimbus-exchange-files-for-bankruptcy-and-halts-withdrawals", "source": "Cointelegraph", "pub_dt": "2026-11-20T10:10:00+00:00"},
+    {"title": "Nimbus Exchange files for bankruptcy and halts withdrawals (via CoinDesk)", "link": "https://decrypt.co/900002/nimbus-bankruptcy", "source": "Decrypt", "pub_dt": "2026-11-20T10:20:00+00:00"},
+    {"title": "Hackers drain $250 million from Orbit Bridge", "link": "https://www.theblock.co/post/500001/hackers-drain-250-million-from-orbit-bridge", "source": "The Block", "pub_dt": "2026-11-20T09:00:00+00:00"},
+    {"title": "Bitcoin price prediction: BTC could hit $150K by December", "link": "https://www.newsbtc.com/analysis/bitcoin-price-prediction-btc-150k", "source": "NewsBTC", "pub_dt": "2026-11-20T08:30:00+00:00"},
+    {"title": "Crypto market recap: Bitcoin and Ether hold steady", "link": "https://cryptopotato.com/market-recap-bitcoin-ether-hold-steady", "source": "CryptoPotato", "pub_dt": "2026-11-20T07:00:00+00:00"},
+    {"title": "Ethereum developers schedule network upgrade for March", "link": "https://bitcoinmagazine.com/technical/ethereum-developers-schedule-upgrade", "source": "Bitcoin Magazine", "pub_dt": "2026-11-20T06:00:00+00:00"},
+    {"title": "Ethereum price falls as network fees surge", "link": "https://cryptoslate.com/ethereum-price-falls-fees-surge", "source": "CryptoSlate", "pub_dt": "2026-11-20T05:45:00+00:00"},
+    {"title": "Orbit Bridge relaunches after audit", "link": "https://decrypt.co/900003/orbit-bridge-relaunches", "source": "Decrypt", "pub_dt": "2026-11-18T09:00:00+00:00"},
+    {"title": "Helio Protocol validators halt network after consensus bug", "link": "https://cointelegraph.com/news/helio-protocol-validators-halt-network", "source": "Cointelegraph", "pub_dt": null}
+  ],
+  "external_signals": {
+    "Yahoo Finance": {"headlines": ["Bitcoin price prediction: BTC could hit $150K by December", "SEC approves first spot Bitcoin ETF"], "score": 25.0, "signal_type": "Top Stories"},
+    "The Block": {"headlines": ["Bitcoin price prediction: BTC could hit $150K by December"], "score": 25.0, "signal_type": "Featured Stories"},
+    "U.Today": {"headlines": ["Bitcoin price prediction: BTC could hit $150K by December"], "score": 25.0, "signal_type": "Hot Stories"},
+    "CoinDesk": {"headlines": ["SEC approves first spot Bitcoin ETF"], "score": 25.0, "signal_type": "Top Stories"}
+  },
+  "history": [
+    {"title": "Orbit Bridge hacked for $250 million", "link": "https://www.theblock.co/post/499999/orbit-bridge-hacked", "source": "The Block", "pub_dt": "2026-11-18T08:00:00+00:00"}
+  ]
+}

@@ -23,10 +23,14 @@ logger = logging.getLogger(__name__)
 
 TIMEOUT = 15
 HEADERS = {"User-Agent": "crypto-app-home/1.0"}
-BINANCE_KLINES = "https://data-api.binance.vision/api/v3/klines"
-BINANCE_KLINES_FALLBACK = "https://api.binance.com/api/v3/klines"
-BINANCE_DEPTH = "https://data-api.binance.vision/api/v3/depth"
-BINANCE_AGG_TRADES = "https://data-api.binance.vision/api/v3/aggTrades"
+# api.binance.com first (data-api.binance.vision was timing out); vision kept as the fallback.
+BINANCE_KLINES = "https://api.binance.com/api/v3/klines"
+BINANCE_KLINES_FALLBACK = "https://data-api.binance.vision/api/v3/klines"
+# NOTE: depth / aggTrades are NOT requested from this module — they go through
+# binance_gate.request() (market_collect.py), whose host order is set in binance_gate.HOSTS.
+# These two constants are unused here and are updated only so they cannot point at the failing host.
+BINANCE_DEPTH = "https://api.binance.com/api/v3/depth"
+BINANCE_AGG_TRADES = "https://api.binance.com/api/v3/aggTrades"
 SYMBOL = "BTCUSDT"
 
 # Secondary sources (public, no key)

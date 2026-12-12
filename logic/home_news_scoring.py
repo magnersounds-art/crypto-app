@@ -196,31 +196,88 @@ def _format_calc(breakdown: dict, final_score: int) -> str:
 
 
 def build_news_stories(scored_articles: list, external_signals: dict, top_n: int = 10) -> list:
-    """Full pipeline: cluster -> 24h cutoff -> score -> sort -> top_n.
-    Returns only the top_n highest-scoring stories, highest first."""
+    """Score Home stories using the standalone six-component importance model.
+
+    External ranking signals are passed separately as popularity data.
+    They do not contribute points to the importance score.
+    """
+    from standalone_news_scoring.news_scoring.scorer import run_scoring
+
     now = datetime.now(timezone.utc)
+    report = run_scoring(
+        scored_articles,
+        external_signals,
+        now=now,
+        include_undated=False,
+    )
+
     stories = []
+    for story in report.stories:
+        article_rows = [
+            a for a in story.articles
+            if isinstance(a, dict)
+        ]
 
-    for group in cluster_stories(scored_articles):
-        newest_dt = max((a["pub_dt"] for a in group if a.get("pub_dt")), default=None)
-        if newest_dt is None or (now - newest_dt) > RECENCY_WINDOW_24H:
-            continue  # dropped entirely, not deprioritized
+        sources = sorted({
+            str(a.get("source") or a.get("publisher")).strip()
+            for a in article_rows
+            if a.get("source") or a.get("publisher")
+        })
+        if not sources:
+            sources = sorted(set(story.independent_publisher_names or []))
+        if story.primary_source and story.primary_source not in sources:
+            sources.insert(0, story.primary_source)
 
-        result = score_story(group, external_signals, now)
-        age_min = int((now - result["newest"]).total_seconds() // 60)
+        links = [a.get("link") for a in article_rows if a.get("link")]
+        link = story.original_link or (links[0] if links else "#")
+
+        popularity_publishers = story.popularity.get("publishers", [])
+        external_names = sorted({
+            p.get("publisher") or p.get("site", "")
+            for p in popularity_publishers
+            if isinstance(p, dict)
+        })
+
+        component_labels = (
+            ("significance", "Significance"),
+            ("market_impact", "Market impact"),
+            ("source_credibility", "Source credibility"),
+            ("independent_confirmation", "Independent confirmation"),
+            ("novelty", "Novelty"),
+            ("recency", "Recency"),
+        )
+        parts = []
+        for key, label in component_labels:
+            component = story.components[key]
+            parts.append(
+                f"{label} {component.points}/{component.max_points}"
+            )
+
+        calc_line = (
+            " &middot; ".join(parts)
+            + f" = {story.score}/100"
+            + f" &middot; {html.escape(story.explanation)}"
+        )
+        if story.uncertainty:
+            uncertainty = "; ".join(story.uncertainty)
+            calc_line += (
+                " &middot; Uncertainty: " + html.escape(uncertainty)
+            )
+
         stories.append({
-            "headline": group[0]["title"],
-            "link": group[0].get("link", "#"),
-            "attention_score": result["score"],
-            "breakdown": result["breakdown"],
-            "calc_line": _format_calc(result["breakdown"], result["score"]),
-            "sources": result["sources"],
-            "source_count": len(result["sources"]),
-            "external_signals": result["external_signals"],
-            "age_minutes": age_min,
-            "duplicate_count": len(group),
-            "entities": sorted({e for a in group for e in a.get("entities", [])}),
-            "topic": group[0].get("topic", ""),
+            "headline": story.headline,
+            "link": link,
+            "attention_score": story.score,
+            "classification": story.classification,
+            "breakdown": story.to_dict()["components"],
+            "calc_line": calc_line,
+            "sources": sources,
+            "source_count": len(sources),
+            "external_signals": external_names,
+            "age_minutes": story.age_minutes or 0,
+            "duplicate_count": story.article_count,
+            "entities": sorted(story.entities or []),
+            "topic": story.topic or story.event_class,
         })
 
     stories.sort(key=lambda s: s["attention_score"], reverse=True)

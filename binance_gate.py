@@ -21,10 +21,11 @@ logger = logging.getLogger(__name__)
 HEADERS = {"User-Agent": "crypto-app-home/1.0"}
 TIMEOUT = 20
 
-# Public hosts (data-api preferred — avoids some geo blocks)
+# Public hosts. api.binance.com is tried FIRST: data-api.binance.vision was shown to time out
+# repeatedly while api.binance.com responds quickly. The vision host stays as the secondary fallback.
 HOSTS = [
-    "https://data-api.binance.vision",
     "https://api.binance.com",
+    "https://data-api.binance.vision",
 ]
 
 MIN_GAP = 0.35          # seconds between any two requests (well under weight limits)
@@ -156,9 +157,11 @@ def request(
                 _state["host_idx"] = (_state["host_idx"] + 1) % len(HOSTS)
             continue
 
-        # success
+        # success — remember which host worked so later calls start there instead of
+        # re-trying a host that just failed (a dead host costs a full TIMEOUT per call)
         with _lock:
             _state["consecutive_429"] = 0
+            _state["host_idx"] = HOSTS.index(host)
         try:
             return r.json()
         except ValueError as e:
