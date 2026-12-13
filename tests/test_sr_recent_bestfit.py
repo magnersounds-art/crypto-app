@@ -22,6 +22,7 @@ from unittest import mock
 sys.path.insert(0, ".")
 
 import sr_bestfit as bf
+import sr_display as dp
 import sr_recent as rc
 import sr_report as rp
 
@@ -560,6 +561,51 @@ class TestBuildBestFitIntegration(unittest.TestCase):
         before = copy.deepcopy((self.daily, self.h4))
         self.run_bf()
         self.assertEqual((self.daily, self.h4), before)
+
+
+# ── display refinement (existing table rows) ──────────────────────────────────────────────────────
+class TestDisplayRefinement(unittest.TestCase):
+    ROWS = [["Nearest support", "$46,191", "4h"], ["Nearest resistance", "$48,168", "4h"],
+            ["Major support", "$42,000", "4h (1d unavailable)"], ["Major resistance", "$66,956", "1d"], ["Last price", "$47,724", "-"]]
+    fmt = staticmethod(lambda x: f"${x:,.0f}")
+
+    def sr(self, **kw):
+        base = {"price": 47_724.0, "daily": {"major_support": None, "major_resistance": 66_956.0},
+                "analysis": {"4h_analysis": {"swing_lows": [{"price": 46_191.0}, {"price": 40_832.87}, {"price": 42_000.0}, {"price": 49_000.0}]}}}
+        base.update(kw)
+        return base
+
+    def test_lowest_confirmed_4h_swing_below_price_replaces_the_quarter_way_pick(self):
+        out = dp.refine_major_rows(self.ROWS, self.sr(), self.fmt)
+        row = next(r for r in out if r[0] == "Major support")
+        self.assertEqual(row[1], "$40,833")                  # not $42,000; the $49,000 swing is above price and ignored
+        self.assertIn("lowest confirmed swing", row[2]); self.assertNotIn("unavailable", row[2])
+
+    def test_other_rows_and_inputs_are_untouched(self):
+        before = copy.deepcopy(self.ROWS)
+        out = dp.refine_major_rows(self.ROWS, self.sr(), self.fmt)
+        self.assertEqual(self.ROWS, before)
+        for i in (0, 1, 3, 4):
+            self.assertEqual(out[i], before[i])
+
+    def test_daily_that_failed_to_load_keeps_the_existing_row(self):
+        out = dp.refine_major_rows(self.ROWS, self.sr(daily=None), self.fmt)
+        self.assertEqual(out, self.ROWS)
+
+    def test_daily_major_support_present_is_never_overridden(self):
+        sr = self.sr(); sr["daily"]["major_support"] = 41_000.0
+        rows = [["Major support", "$41,000", "1d"]]
+        self.assertEqual(dp.refine_major_rows(rows, sr, self.fmt), rows)
+
+    def test_no_4h_swings_only_fixes_the_label(self):
+        out = dp.refine_major_rows(self.ROWS, self.sr(analysis=None), self.fmt)
+        row = next(r for r in out if r[0] == "Major support")
+        self.assertEqual(row[1], "$42,000"); self.assertIn("no qualifying daily zone", row[2])
+
+    def test_resistance_fallback_label_is_corrected_too(self):
+        rows = [["Major resistance", "$61,000", "4h (1d unavailable)"]]
+        out = dp.refine_major_rows(rows, self.sr(), self.fmt)
+        self.assertIn("no qualifying daily zone", out[0][2]); self.assertEqual(out[0][1], "$61,000")
 
 
 # ── existing calculations unchanged (golden) ──────────────────────────────────────────────────────

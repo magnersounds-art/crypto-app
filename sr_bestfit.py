@@ -45,7 +45,7 @@ DEFAULT_CFG: Dict[str, Any] = {
     "tier": {2: 1.0, 1: 0.6}, "tier_default": 0.3,
     "strength_cap": 6.0, "event_points": 0.5, "reaction_cap": 4, "density_cap": 2.0,
     "half_life_days": 90.0, "distance_atr_mult": 2.0, "fallback_distance_pct": 0.02,
-    "tie_margin": 3.0, "min_coverage": 0.6, "max_distance_pct": 0.20, "merge_pct": 0.005, "event_dedup_pct": 0.005,
+    "tie_margin": 6.0, "min_coverage": 0.6, "max_distance_pct": 0.20, "merge_pct": 0.005, "event_dedup_pct": 0.005,
 }
 UNCONFIRMED_BASES = {"recent_unconfirmed", "candle_fallback", "provisional"}
 
