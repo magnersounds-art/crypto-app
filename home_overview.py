@@ -549,6 +549,22 @@ def build_categories(market_data, sector_coins, trending=None, periods=None, rsi
             ],
             "note": sr.get("method") or "Swing highs/lows of candle high/low — not percentage offsets.",
         }
+        try:
+            from sr_recent import ui_timeframe_text
+            _an = sr.get("analysis") or {}
+            _rd, _bf = _an.get("recent_daily") or {}, _an.get("best_fit") or {}
+            _extra = []
+            if _rd.get("ok"):
+                _extra.append(["Recent daily low", _fmt_lvl((_rd.get("recent_low") or {}).get("price")), ui_timeframe_text(_rd.get("recent_low"))])
+                _extra.append(["Recent daily high", _fmt_lvl((_rd.get("recent_high") or {}).get("price")), ui_timeframe_text(_rd.get("recent_high"))])
+            for _side, _lab in (("support", "Best-fit support"), ("resistance", "Best-fit resistance")):
+                _s = _bf.get(_side) or {}
+                _c = next((c for c in _s.get("candidates", []) if c["id"] == _s.get("selected_id")), None)
+                if _c:
+                    _extra.append([_lab, _fmt_lvl(_c["price"]), f"confirmed, evidence {_c['total']:.0f}/100"])
+            sr_table["rows"][4:4] = _extra          # index 4 = just before "Last price"
+        except Exception:
+            pass                                    # display only: never break the S/R table
         sr_key = sr_all = []
         # Transparency dropdown content (closed by default in the UI layer)
         if sr.get("analysis"):

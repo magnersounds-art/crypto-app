@@ -1742,11 +1742,30 @@ def _lazy_category(title):
 _start_prefetch()
 _start_history_backfills()
 
+_sr_fragment = getattr(st, "fragment", None) or (lambda f: f)
+
+
+@_sr_fragment
+def _render_sr_copy_button():
+    """Copy S/R Analysis: toggles a code block holding the diagnostic report (st.code has its own copy icon).
+    Uses the same 10-minute cached load_btc_sr() as the S/R section, so the report matches what is on screen."""
+    if st.button("Copy S/R Analysis", key="sr_copy_btn"):
+        st.session_state["sr_report_open"] = not st.session_state.get("sr_report_open", False)
+    if st.session_state.get("sr_report_open"):
+        try:
+            from sr_report import build_sr_report
+            st.code(build_sr_report(load_btc_sr()), language="text")
+        except Exception as e:
+            st.error(f"S/R report could not be built: {e}")
+
+
 for _cat in _categories:
     if _cat["title"] in _LAZY_TITLES:
         _lazy_category(_cat["title"])
     else:
         st.markdown(_cat_details_html(_cat), unsafe_allow_html=True)
+        if _cat["title"] == "Support & Resistance":
+            _render_sr_copy_button()
 
 st.markdown("<br>", unsafe_allow_html=True)
 

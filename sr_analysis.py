@@ -822,6 +822,23 @@ def build_transparent_analysis(
     # Cross-check
     analysis["additional_confirmation"]["cross_exchange"] = cross_check_levels(price, cb, kr)
 
+    # ── Recent daily extremes + best-fit (additive; each guarded so a failure can never affect the levels) ──
+    _now_ms = int(time.time() * 1000)
+    try:
+        from sr_recent import recent_daily_extremes
+        analysis["recent_daily"] = recent_daily_extremes(daily, _now_ms) if daily else {"ok": False, "error": "no daily candles loaded"}
+    except Exception as e:
+        logger.warning("recent daily extremes failed: %s", e)
+        analysis["recent_daily"] = {"ok": False, "error": f"{type(e).__name__}: {e}"}
+    try:
+        from sr_bestfit import build_best_fit
+        analysis["best_fit"] = build_best_fit(
+            daily, h4, price, _now_ms,
+            daily_vp=choice["profile"], h4_vp=(h4_vp if h4 else None), existing_sr=existing_sr)
+    except Exception as e:
+        logger.warning("best-fit failed: %s", e)
+        analysis["best_fit"] = {"ok": False, "error": f"{type(e).__name__}: {e}"}
+
     return analysis
 
 

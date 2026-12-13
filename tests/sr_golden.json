@@ -1,0 +1,36 @@
+{
+ "daily": {
+  "interval": "1d",
+  "major_resistance": 69146.91593004379,
+  "major_support": 50783.9773810153,
+  "n_candles": 500,
+  "nearest_resistance": 69146.91593004379,
+  "nearest_support": 50802.32758388312,
+  "price": 68224.70617552008,
+  "resistance_zones": [
+   {
+    "last_idx": 435,
+    "price": 69146.91593004379,
+    "score": 16,
+    "touches": 8
+   }
+  ],
+  "support_zones": [
+   {
+    "last_idx": 465,
+    "price": 50783.9773810153,
+    "score": 16,
+    "touches": 8
+   }
+  ]
+ },
+ "h4": {
+  "interval": "4h",
+  "major_resistance": 69169.0761413454,
+  "major_support": 50793.965630512204,
+  "n_candles": 90,
+  "nearest_resistance": 69169.0761413454,
+  "nearest_support": 50840.21141517088,
+  "price": 59076.0816499037
+ }
+}
