@@ -151,11 +151,20 @@ if not symbols:
     st.warning("Select at least one asset.")
     st.stop()
 
-# Collect on every load (DB dedupes by time window); button forces re-run
-with st.spinner("Collecting public exchange data…"):
-    live = collect_and_store(bases=list(symbols))
+# Collect at most once per 5 minutes per asset selection (the DB also dedupes by time window).
+# Page reruns (checkboxes etc.) reuse the cached result; the button clears this cache only.
+@st.cache_data(ttl=300, show_spinner=False)
+def _collect_cached(bases):
+    live = collect_and_store(bases=list(bases))
     live = enrich_with_history(live)
-    analysis = build_analysis(live)
+    return live, build_analysis(live)
+
+
+if force:
+    _collect_cached.clear()
+
+with st.spinner("Collecting public exchange data…"):
+    live, analysis = _collect_cached(tuple(symbols))
 
 # ── Status strip ─────────────────────────────────────────────────────────────
 st.markdown('<div class="ei-section">EXCHANGE STATUS</div>', unsafe_allow_html=True)
