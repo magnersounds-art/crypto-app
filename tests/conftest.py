@@ -3,6 +3,7 @@ import importlib
 import os
 import sys
 import tempfile
+import warnings
 from pathlib import Path
 
 import pytest
@@ -24,6 +25,7 @@ os.environ["CRYPTO_APP_MARKET_DB"] = str(_SANDBOX / "market_data.db")
 (_SANDBOX / "logs").mkdir(parents=True, exist_ok=True)
 
 # (module, attribute, path relative to the sandbox). Patched under both import names ("x" and "logic.x").
+# Any new code that writes a file must be added here.
 _REDIRECTS = (
     ("home_history", "STORE", "data/home_history.json"),
     ("alt_volume", "STORE", "data/alt_volume_history.json"),
@@ -31,21 +33,46 @@ _REDIRECTS = (
     ("sentiment_sources", "_CACHE_DIR", "cache"),
     ("sentiment_sources", "_OI_CACHE", "cache/btc_oi.json"),
     ("sentiment_sources", "_TRENDS_CACHE", "cache/google_trends_btc.json"),
+    ("exchange_intel_db", "DB_PATH", "data/exchange_intel.db"),
 )
+
+(_SANDBOX / "data").mkdir(exist_ok=True)
+(_SANDBOX / "cache").mkdir(exist_ok=True)
+
+
+def _loaded(mod_name):
+    """The module under both import names, if loaded."""
+    return [m for n in (mod_name, "logic." + mod_name) if (m := sys.modules.get(n)) is not None]
+
+
+def _snap(p):
+    try:
+        s = p.stat()
+        return (s.st_mtime_ns, s.st_size)
+    except FileNotFoundError:
+        return None
 
 
 # Session-wide redirect: late background threads (history backfills) must never fall back to the real files.
-(_SANDBOX / "data").mkdir(exist_ok=True)
-(_SANDBOX / "cache").mkdir(exist_ok=True)
+_REAL = {}  # (module, attribute) -> the real path, recorded before redirecting
 for _m, _a, _r in _REDIRECTS:
-    try:
-        importlib.import_module(_m)
-    except Exception:
-        continue
+    _ok = False
     for _n in (_m, "logic." + _m):
-        _mod = sys.modules.get(_n)
-        if _mod is not None and hasattr(_mod, _a):
-            setattr(_mod, _a, _SANDBOX / _r)
+        try:
+            importlib.import_module(_n)
+            _ok = True
+        except Exception:
+            pass
+    if not _ok:
+        warnings.warn(f"conftest: cannot import {_m}; its files are NOT protected")
+        continue
+    for _mod in _loaded(_m):
+        if not hasattr(_mod, _a):  # loud on purpose: a renamed attribute would otherwise leak silently
+            raise AttributeError(f"conftest: {_mod.__name__} has no {_a}; update _REDIRECTS")
+        _REAL.setdefault((_m, _a), Path(getattr(_mod, _a)).resolve())
+        setattr(_mod, _a, _SANDBOX / _r)
+
+_BEFORE = {k: _snap(p) for k, p in _REAL.items()}
 
 
 @pytest.fixture(autouse=True)
@@ -53,14 +80,15 @@ def _isolate_live_data(monkeypatch, tmp_path_factory):
     """Redirect every history / cache file the Home page writes to a per-test temp folder."""
     base = tmp_path_factory.mktemp("iso")
     (base / "cache").mkdir(exist_ok=True)
-    for mod_name, _attr, _rel in _REDIRECTS:
-        try:                                    # import first, so the page's own first import sees the patch
-            importlib.import_module(mod_name)
-        except Exception:
-            pass
+    (base / "data").mkdir(exist_ok=True)
     for mod_name, attr, rel in _REDIRECTS:
-        for name in (mod_name, "logic." + mod_name):
-            mod = sys.modules.get(name)
-            if mod is not None and hasattr(mod, attr):
-                monkeypatch.setattr(mod, attr, base / rel)
+        for mod in _loaded(mod_name):
+            monkeypatch.setattr(mod, attr, base / rel)  # raises if the attribute is gone
     yield
+
+
+def pytest_sessionfinish(session, exitstatus):
+    """Warn if a real data file changed during the run. If the app was open, the app may be the cause."""
+    changed = [f"{m}.{a}: {p}" for (m, a), p in _REAL.items() if _snap(p) != _BEFORE[(m, a)]]
+    if changed:
+        print("\nWARNING: real data files changed during the test run:\n  " + "\n  ".join(changed))

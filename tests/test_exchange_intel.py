@@ -22,6 +22,12 @@ from logic.exchange_clients import (
 from logic.exchange_intel import collect_and_store, build_analysis, ensure_db
 
 
+def _offline(monkeypatch):
+    """Every exchange call goes through exchange_clients._get; report 'unreachable' with no network."""
+    import logic.exchange_clients as ec
+    monkeypatch.setattr(ec, "_get", lambda *a, **k: (None, "offline (mocked)"))
+
+
 def test_db_init_and_insert():
     ensure_db()
     test_exchange = f"testex_{uuid4().hex}"
@@ -63,10 +69,11 @@ def test_exchange_registry():
     assert set(EXCHANGES.keys()) >= {"binance", "bitget", "bybit", "okx"}
 
 
-def test_live_collect_partial():
+def test_live_collect_partial(monkeypatch):
     """At least some exchange should respond in a non-restricted environment.
     We assert structure even if some venues are geo-blocked.
     """
+    _offline(monkeypatch)
     live = collect_all(bases=["BTC"], exchange_names=["okx", "bitget", "binance", "bybit"])
     assert "funding" in live
     assert "open_interest" in live
@@ -81,7 +88,8 @@ def test_live_collect_partial():
     assert "collected_at" in live
 
 
-def test_collect_and_store_and_analysis():
+def test_collect_and_store_and_analysis(monkeypatch):
+    _offline(monkeypatch)
     live = collect_and_store(bases=["BTC"], exchange_names=["okx", "bitget"])
     live_e = live  # already has stored counts
     analysis = build_analysis(live_e)

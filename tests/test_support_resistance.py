@@ -19,8 +19,24 @@ def test_nearest_levels():
     assert _nearest_below(80, [90, 95]) is None
 
 
-def test_live_fetch_structure():
+def _fake_ohlc(interval, limit):
+    """Stands in for Binance candles: a price wave around 60000, no network."""
+    import math
+    closes = [60000 + 4000 * math.sin(i / 5) for i in range(max(limit, 60))]
+    return [c * 1.004 for c in closes], [c * 0.996 for c in closes], closes
+
+
+def test_live_fetch_structure(monkeypatch):
+    import support_resistance as _sr
+    monkeypatch.setattr(_sr, "_fetch_ohlc", _fake_ohlc)
+    import sr_analysis as _sra
+
+    def _no_net(*a, **k):
+        raise ConnectionError("offline (mocked)")
+
+    monkeypatch.setattr(_sra.requests, "get", _no_net)
     sr = fetch_btc_support_resistance(days=90)
+    assert sr["ok"]
     assert "ok" in sr and "summary" in sr
     if sr["ok"]:
         assert sr["price"] is not None
