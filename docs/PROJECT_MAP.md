@@ -1,16 +1,19 @@
-# PROJECT_MAP (auto-generated, edit by hand after)
+# PROJECT_MAP (auto-generated, read-only audit; edit by hand after)
 
+Flags: net = possible live API call (decorator check is per-function, a caller may cache it);
+db = database access; dynamic = import/exec the map cannot follow; env = key NAMES only.
 
-- 0_home.py: pages/0_Home.py | imports: alt_volume, defi_data, home_calendar, home_history, home_news_scoring, home_news_sources, home_overview, home_signals, market_data, period_metrics, rsi_data, scoring_engine, sentiment_score, sentiment_sources, support_resistance, trends_core | data: home_news_sources.csv, legacy_score_breakdown.csv, news_stories_log.csv, rss_active.csv
-- 1_News_Feed.py: NEWS:    All RSS articles clustered by category. Loads instantly — no API. | imports: market_data | data: rss_active.csv
-- 2_Sectors.py: Sectors page: fetches coin data and ranks sector performance.
-- 3_Coin_Scanner.py: pages/3_Coin_Scanner.py | imports: devsocial_core, trends_core, trends_ui | data: rss_active.csv
-- 4_Coin_Scanner.py: pages/4_Meme_Coin_Scanner.py | imports: trends_ui
-- 5_Celestial_Intel.py: pages/5_Celestial_Intel.py
-- 6_Shill_Tracker.py: 6_Shill_Tracker.py | imports: market_data
-- 7_YouTube_Intel.py: 7_YouTube_Intel.py — YouTube Intelligence page.
-- 8_Exchange_Intelligence.py: 8_Exchange_Intelligence.py
-- _archive/home_news_scoring.root_old.py: logic/home_news_scoring.py
+Page files: 0_home.py, 1_News_Feed.py, 2_Sectors.py, 3_Coin_Scanner.py, 4_Coin_Scanner.py, 5_Celestial_Intel.py, 6_Shill_Tracker.py, 7_YouTube_Intel.py, 8_Exchange_Intelligence.py
+
+- 0_home.py: pages/0_Home.py | imports: alt_volume, defi_data, home_calendar, home_history, home_news_scoring, home_news_sources, home_overview, home_signals, market_data, period_metrics, rsi_data, scoring_engine, sentiment_score, sentiment_sources, sr_report, support_resistance, trends_core | data: home_news_sources.csv, legacy_score_breakdown.csv, news_stories_log.csv, rss_active.csv | env: CRYPTO_APP_LOG_DIR | flags: net:get, net:get(in loop), net:parse(no cache decorator)
+- 1_News_Feed.py: NEWS:    All RSS articles clustered by category. Loads instantly — no API. | imports: hype_scorer, integration, market_data, shill_db, youtube_intel | data: rss_active.csv | env: YOUTUBE_API_KEY | flags: net:get(no cache decorator), net:parse(in loop)
+- 2_Sectors.py: Sectors page: fetches coin data and ranks sector performance. | flags: net:get(in loop)
+- 3_Coin_Scanner.py: pages/3_Coin_Scanner.py | imports: devsocial_core, trends_core, trends_ui, youtube_intel | data: rss_active.csv | env: GITHUB_TOKEN, REDDIT_CLIENT_ID, REDDIT_CLIENT_SECRET, REDDIT_USER_AGENT, YOUTUBE_API_KEY | flags: net:get, net:get(no cache decorator), net:parse(no cache decorator)
+- 4_Coin_Scanner.py: pages/4_Meme_Coin_Scanner.py | imports: trends_ui | flags: net:get(no cache decorator)(in loop), net:post(no cache decorator)
+- 5_Celestial_Intel.py: pages/5_Celestial_Intel.py | flags: net:get(in loop)
+- 6_Shill_Tracker.py: 6_Shill_Tracker.py | imports: market_data, shill_db
+- 7_YouTube_Intel.py: 7_YouTube_Intel.py — YouTube Intelligence page. | imports: youtube_intel
+- 8_Exchange_Intelligence.py: 8_Exchange_Intelligence.py | imports: exchange_intel, exchange_intel_db
 - app.py: App entry point: defines the Streamlit pages and navigation. | flags: route:Page, route:navigation
 - article_intel/__init__.py: article_intel — Article Collection for the Crypto App.
 - article_intel/collect.py: Command-line runner. | imports: collector, store | data: rss_active.csv
@@ -20,39 +23,44 @@
 - article_intel/fetcher.py: Polite HTTP fetcher. | imports: urlnorm
 - article_intel/integration.py: Helpers called from 1_News_Feed.py. No network access happens here. | imports: store, urlnorm, worker
 - article_intel/signals.py: Link classification and promotional-signal detection. | imports: entities, urlnorm
-- article_intel/store.py: SQLite persistence for collected articles (SEPARATE file: article_intel.db). | imports: urlnorm | data: article_intel.db | flags: db:connect, db:execute
+- article_intel/store.py: SQLite persistence for collected articles (SEPARATE file: article_intel.db). | imports: urlnorm | data: article_intel.db | env: ARTICLE_INTEL_DB | flags: db:connect, db:execute
 - article_intel/urlnorm.py: URL normalisation: one stable canonical key per article.
-- article_intel/worker.py: Single background worker. Safe against Streamlit reruns / module reloads: | imports: collector, fetcher, store
-- binance_gate.py: binance_gate.py — Polite rate-limit gate for Binance public market data.
-- cg_gate.py: cg_gate.py — ONE shared, polite gate for CoinGecko HISTORY requests (free public
+- article_intel/worker.py: Single background worker. Safe against Streamlit reruns / module reloads: | imports: collector, fetcher, store | env: ARTICLE_INTEL_WORKER
+- binance_gate.py: binance_gate.py — Polite rate-limit gate for Binance public market data. | flags: net:get(no cache decorator)(in loop)
+- cg_gate.py: cg_gate.py — ONE shared, polite gate for CoinGecko HISTORY requests (free public | flags: net:get(no cache decorator)
 - devsocial_core.py: devsocial_core.py — live GitHub (developer activity) and Reddit (community) data
 - fng_cache.py: fng_cache.py — last-known-good store for the Alternative.me Fear & Greed series. | data: fear_greed.json
-- home_overview.py: home_overview.py — Market Overview categories for the Home page. | imports: rsi_data, sr_analysis, support_resistance
+- home_overview.py: home_overview.py — Market Overview categories for the Home page. | imports: rsi_data, sr_analysis, sr_display, sr_recent, sr_zones, support_resistance
 - logic/__init__.py: TODO: describe
 - logic/alt_volume.py: alt_volume.py — stored per-coin daily volume history for the monitored altcoin b | imports: cg_gate | data: alt_volume_history.json
-- logic/defi_data.py: defi_data.py — DeFiLlama metrics for the Home DeFi section.
-- logic/exchange_clients.py: Public REST clients for crypto derivative exchanges.
-- logic/exchange_intel.py: Exchange Intelligence orchestration.
+- logic/defi_data.py: defi_data.py — DeFiLlama metrics for the Home DeFi section. | flags: net:get(no cache decorator)
+- logic/exchange_clients.py: Public REST clients for crypto derivative exchanges. | flags: net:get(no cache decorator)
+- logic/exchange_intel.py: Exchange Intelligence orchestration. | imports: exchange_clients, exchange_intel_db
 - logic/exchange_intel_db.py: SQLite persistence for Exchange Intelligence. | data: exchange_intel.db | flags: db:connect, db:execute
-- logic/home_calendar.py: home_calendar.py — current-week economic + crypto events calendar for the Home p | data: https://apps.bea.gov/API/signup/release_, https://www.federalreserve.gov/json/cale
+- logic/home_calendar.py: home_calendar.py — current-week economic + crypto events calendar for the Home p | data: https://apps.bea.gov/API/signup/release_, https://www.federalreserve.gov/json/cale | env: CALENDAR_IPO, COINMARKETCAL_API_KEY, HOME_CALENDAR_USER_AGENT | flags: net:parse(no cache decorator)
 - logic/home_history.py: home_history.py — real, stored history for the Home Market Capitalisation / Domi | imports: cg_gate | data: home_history.json
-- logic/home_news_scoring.py: logic/home_news_scoring.py
-- logic/home_news_sources.py: logic/home_news_sources.py
+- logic/home_news_scoring.py: logic/home_news_scoring.py | imports: scorer
+- logic/home_news_sources.py: logic/home_news_sources.py | flags: net:get
 - logic/home_signals.py: home_signals.py — Market Movers and Early Attention for the Home page.
 - logic/hype_scorer.py: logic/hype_scorer.py
-- logic/period_metrics.py: period_metrics.py — multi-timeframe returns, market caps, dominance, volumes. | imports: alt_volume
-- logic/rsi_data.py: rsi_data.py — 14-period RSI and RSI SMA(14) from Binance daily klines.
+- logic/period_metrics.py: period_metrics.py — multi-timeframe returns, market caps, dominance, volumes. | imports: alt_volume | flags: net:get(no cache decorator), net:get(no cache decorator)(in loop)
+- logic/rsi_data.py: rsi_data.py — 14-period RSI and RSI SMA(14) from Binance daily klines. | flags: net:get(no cache decorator)
 - logic/scoring_engine.py: logic/scoring_engine.py
 - logic/sentiment_score.py: sentiment_score.py — rule-based overall market sentiment from indicator scores.
-- logic/sentiment_sources.py: sentiment_sources.py — fetch independent market-sentiment indicators. | imports: exchange_intel, fng_cache | data: btc_oi.json, google_trends_btc.json
+- logic/sentiment_sources.py: sentiment_sources.py — fetch independent market-sentiment indicators. | imports: exchange_intel, fng_cache | data: btc_oi.json, google_trends_btc.json | flags: net:build_payload(no cache decorator), net:get(no cache decorator), net:interest_over_time(no cache decorator)
 - logic/shill_db.py: logic/shill_db.py | imports: market_data | data: shill_tracker.db | flags: db:connect, db:execute
-- logic/youtube_intel.py: logic/youtube_intel.py | data: youtube_intel.db | flags: db:connect, db:execute
+- logic/youtube_intel.py: logic/youtube_intel.py | data: youtube_intel.db | flags: db:connect, db:execute, net:get(no cache decorator)(in loop)
 - market_collect.py: market_collect.py — Fetch + persist Binance market data (klines, aggTrades, dept | imports: binance_gate, market_store
-- market_data.py: market_data.py | imports: fng_cache
-- market_store.py: market_store.py — Persistent SQLite storage for candles, trade samples, order-bo | data: market_data.db | flags: db:connect, db:execute, db:executemany
+- market_data.py: market_data.py | imports: fng_cache | flags: net:get(no cache decorator)
+- market_store.py: market_store.py — Persistent SQLite storage for candles, trade samples, order-bo | data: market_data.db | env: CRYPTO_APP_MARKET_DB | flags: db:connect, db:execute, db:executemany
 - scanner_hub.py: scanner_hub.py — Shared two-mode scanner interface. | flags: dynamic:spec_from_file_location
-- sr_analysis.py: sr_analysis.py — Transparent, independently verifiable support/resistance analys | imports: market_collect, market_store, sr_evidence
+- sr_analysis.py: sr_analysis.py — Transparent, independently verifiable support/resistance analys | imports: market_collect, market_store, sr_bestfit, sr_evidence, sr_recent, sr_zones | flags: net:get(no cache decorator), net:get(no cache decorator)(in loop)
+- sr_bestfit.py: sr_bestfit.py — transparent "best-fit" support / resistance selection (additive; | imports: sr_analysis, sr_evidence, sr_recent
+- sr_display.py: sr_display.py - display-only refinement of the existing S/R table rows (support_
 - sr_evidence.py: sr_evidence.py — pure, offline-testable evidence helpers for the S/R transparenc | imports: sr_analysis, support_resistance
+- sr_recent.py: sr_recent.py — Recent daily low / high detection (UNCONFIRMED extremes shown sep
+- sr_report.py: sr_report.py — plain-text diagnostic report for the S/R section ("Copy S/R Analy | imports: sr_zones, support_resistance
+- sr_zones.py: sr_zones.py - USER-DEFINED zones (e.g. an order block you marked by hand). Pure  | imports: sr_bestfit | data: sr_user_zones.json
 - standalone_news_scoring/examples/run_example.py: Run the fictional example and write examples/example_output.json. | data: 
 Wrote examples/example_output.json, example_input.json, example_output.json
 - standalone_news_scoring/news_scoring/__init__.py: Standalone crypto news importance scoring (no Streamlit, no network). | imports: classification, config, models, scorer, sources
@@ -78,21 +86,21 @@ Wrote examples/example_output.json, example_input.json, example_output.json
 - standalone_news_scoring/run_tests.py: Run the full test suite (and mutation check) and write docs/TEST_REPORT.md
 - standalone_news_scoring/tests/__init__.py: TODO: describe
 - standalone_news_scoring/tests/helpers.py: Shared fixtures.  All data is fictional or generic; no network is used.
-- standalone_news_scoring/tests/test_brief_scenarios.py: The 20 scenarios required by the project brief (section 9).
-- standalone_news_scoring/tests/test_classification.py: Scenario 20: every BREAKING gate, tested independently, plus boundaries.
-- standalone_news_scoring/tests/test_clustering.py: TODO: describe
-- standalone_news_scoring/tests/test_sources_and_popularity.py: TODO: describe | data: reg.csv
+- standalone_news_scoring/tests/test_brief_scenarios.py: The 20 scenarios required by the project brief (section 9). | imports: helpers
+- standalone_news_scoring/tests/test_classification.py: Scenario 20: every BREAKING gate, tested independently, plus boundaries. | imports: classification, helpers
+- standalone_news_scoring/tests/test_clustering.py: TODO: describe | imports: articles, clustering, helpers, urls
+- standalone_news_scoring/tests/test_sources_and_popularity.py: TODO: describe | imports: helpers | data: reg.csv
 - standalone_news_scoring/tests/test_standalone_guarantees.py: The package must stay independent of Streamlit, the existing app, and the networ
-- standalone_news_scoring/tests/test_time_novelty_bounds.py: TODO: describe
+- standalone_news_scoring/tests/test_time_novelty_bounds.py: TODO: describe | imports: dates, events, helpers, market_impact, significance
 - standalone_news_scoring/tools/mutation_check.py: Mutation check: deliberately break key rules in a temporary copy and confirm the
-- support_resistance.py: support_resistance.py — BTC support/resistance from Binance OHLCV. | imports: sr_analysis
-- tests/conftest.py: Shared pytest setup: keeps tests away from live data files. | data: article_intel.db, cache/btc_oi.json, cache/fear_greed.json, cache/google_trends_btc.json, data/alt_volume_history.json, data/home_history.json, market_data.db | flags: dynamic:import_module
-- tests/test_article_intel.py: Tests for article_intel. All HTTP is mocked; no live publisher is contacted. | data: ai.db, article_intel.db, rss.csv, shill_tracker.db
+- support_resistance.py: support_resistance.py — BTC support/resistance from Binance OHLCV. | imports: sr_analysis | flags: net:get(no cache decorator)(in loop)
+- tests/conftest.py: Shared pytest setup: keeps tests away from live data files. | data: article_intel.db, cache/btc_oi.json, cache/fear_greed.json, cache/google_trends_btc.json, data/alt_volume_history.json, data/exchange_intel.db, data/home_history.json, market_data.db | env: ARTICLE_INTEL_DB, CRYPTO_APP_LOG_DIR, CRYPTO_APP_MARKET_DB | flags: dynamic:import_module
+- tests/test_article_intel.py: Tests for article_intel. All HTTP is mocked; no live publisher is contacted. | imports: collect, collector, entities, extractor, fetcher, integration, signals, store, urlnorm, worker | data: ai.db, article_intel.db, rss.csv, shill_tracker.db | env: ARTICLE_INTEL_WORKER
 - tests/test_connectivity_fix.py: Connectivity fix: Binance host order + Fear & Greed stale-data strategy. | imports: binance_gate, fng_cache, market_collect, market_data, period_metrics, sentiment_score, sentiment_sources, sr_analysis, support_resistance | data: f.json, fear_greed.json, missing.json
 - tests/test_defi_chains.py: DeFi chain TVL history: real 7d/30d comparisons, no estimates, no double countin | imports: defi_data
 - tests/test_defi_data.py: Unit tests for logic/defi_data.py — formatting + parsing with mocked responses. | imports: defi_data
 - tests/test_devsocial_core.py: Offline tests for devsocial_core.py (GitHub + Reddit). Every HTTP response is mo | imports: devsocial_core
-- tests/test_exchange_intel.py: Tests for Exchange Intelligence core modules.
+- tests/test_exchange_intel.py: Tests for Exchange Intelligence core modules. | imports: exchange_clients, exchange_intel, exchange_intel_db
 - tests/test_history_backfill.py: Market-cap history backfill: ETH + six stablecoins, rate limits, resume, no repe | imports: alt_volume, cg_gate, home_history, home_overview | data: a.json, h.json
 - tests/test_home_accuracy.py: Tests for the Home accuracy fixes: S/R candle validation, volume consistency, ma | imports: home_overview, period_metrics, sentiment_score, sentiment_sources, support_resistance | data: gt.json
 - tests/test_home_calendar.py: test_home_calendar.py — logic/home_calendar.py (no network). | imports: home_calendar | data: https://apps.bea.gov/API/signup/release_
@@ -107,16 +115,17 @@ Wrote examples/example_output.json, example_input.json, example_output.json
 - tests/test_period_metrics.py: Tests for period metrics: alt basket, volume groups, BTC/ETH periods. | imports: home_overview, period_metrics
 - tests/test_phase2.py: Phase 2 tests: trade VP, order book, market_store, binance_gate rate-limit logic | imports: binance_gate, market_store, sr_analysis | data: .db
 - tests/test_rsi_and_overview.py: Tests for RSI maths and Home overview wording and separation. | imports: home_overview, period_metrics, rsi_data
-- tests/test_sectors_sorting.py: Tests for the sorting added to 2_Sectors.py. | flags: dynamic:run_path
+- tests/test_sectors_sorting.py: Tests for the sorting added to 2_Sectors.py. | env: ORIGINAL_PAGE | flags: dynamic:run_path
 - tests/test_sentiment.py: Tests for sentiment scoring: thresholds, weighting, missing data. | imports: sentiment_score
 - tests/test_sentiment_wiring.py: Prove sentiment_payload reaches the Market Sentiment category. | imports: home_overview
-- tests/test_shill_db.py: Unit tests for Shill Tracker DB layer. | imports: market_data | data: test_shill.db | flags: db:connect, db:execute, dynamic:__import__
+- tests/test_shill_db.py: Unit tests for Shill Tracker DB layer. | imports: hype_scorer, market_data | data: test_shill.db | flags: db:connect, db:execute, dynamic:__import__
 - tests/test_sr_analysis.py: Tests for sr_analysis pure calculation functions and integration guards. | imports: sr_analysis, support_resistance
 - tests/test_sr_evidence.py: Tests for sr_evidence (pure helpers) and the evidence-based build_transparent_an | imports: sr_analysis, sr_evidence, support_resistance
-- tests/test_support_resistance.py: Tests for support/resistance levels and breadth eligibility. | imports: home_overview, support_resistance
+- tests/test_sr_recent_bestfit.py: Tests for sr_recent, sr_bestfit and sr_report, plus a golden check that the EXIS | imports: sr_analysis, sr_bestfit, sr_display, sr_evidence, sr_recent, sr_report, sr_zones, support_resistance | data: missing.json, sr_golden.json, z.json
+- tests/test_support_resistance.py: Tests for support/resistance levels and breadth eligibility. | imports: home_overview, sr_analysis, support_resistance
 - tests/test_trends_core.py: Offline tests for trends_core.py.  NOTHING here talks to Google: every response  | imports: trends_core | data: /proc/definitely/not/writable.json, state.json
 - tests/test_youtube_intel.py: Tests for logic/youtube_intel.py — no live YouTube API calls. | data: youtube_intel_test.db | flags: db:execute
-- trends_core.py: trends_core.py — the ONE route to Google Trends for the whole app (no Streamlit  | data: .trends_state.json, crypto_app_trends_state.json
+- trends_core.py: trends_core.py — the ONE route to Google Trends for the whole app (no Streamlit  | data: .trends_state.json, crypto_app_trends_state.json | env: TRENDS_STATE_PATH | flags: net:build_payload(no cache decorator), net:interest_by_region(no cache decorator), net:interest_over_time(no cache decorator), net:related_queries(no cache decorator), net:related_topics(no cache decorator)
 - trends_ui.py: trends_ui.py — the Google Trends panel shared by the Crypto Scanner and the Meme | imports: trends_core
 
-Possible dead code: 92 items (run `vulture .` to see them)
+Possible dead code: 94 items (report only; run vulture . to see them)

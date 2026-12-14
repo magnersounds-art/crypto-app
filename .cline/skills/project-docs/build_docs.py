@@ -10,7 +10,7 @@ import subprocess
 import sys
 
 ROOT = pathlib.Path(".")
-SKIP = {".venv", "venv", "myenv", "__pycache__", ".git", "node_modules", "scratch", ".cline", "docs"}
+SKIP = {".venv", "venv", "myenv", "__pycache__", ".git", "node_modules", "scratch", ".cline", "docs", "OLD", "New files", "_archive", "backups"}
 DYNAMIC = {"import_module", "__import__", "exec", "eval", "spec_from_file_location", "run_path"}
 DB = {"execute", "executemany", "read_sql", "read_sql_query", "to_sql", "connect", "create_engine", "cursor"}
 ROUTING = {"Page", "navigation", "switch_page", "page_link"}
@@ -78,7 +78,8 @@ class Scan(ast.NodeVisitor):
 
     def visit_ImportFrom(self, n):
         if n.module:
-            self.imports.add(n.module.split(".")[0])
+            self.imports.update(n.module.split("."))
+            self.imports.update(a.name for a in n.names)
 
     def visit_Constant(self, n):
         if isinstance(n.value, str) and n.value.endswith(DATA_EXT):
