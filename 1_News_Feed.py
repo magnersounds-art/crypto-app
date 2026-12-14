@@ -497,10 +497,16 @@ show_cats = sorted(
 )
 
 # ── Shill Tracker: log headlines + publication-time BTC (idempotent on URL) ──
+@st.cache_data(ttl=300, show_spinner=False)
+def _btc_price_cached():
+    """BTC price, fetched at most once per 5 minutes (page reruns reuse it)."""
+    return get_btc_price().get("price")
+
+
 if _SHILL_OK:
     try:
         init_db()
-        btc_now = get_btc_price().get("price")
+        btc_now = _btc_price_cached()
         if btc_now:
             log_price_snapshot(btc_now)
 

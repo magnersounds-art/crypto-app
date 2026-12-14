@@ -110,9 +110,15 @@ div[data-testid="stDecoration"] {{ display: none; }}
 
 init_db()
 
-# Automatic live BTC snapshot (no manual button)
+# Automatic live BTC snapshot (no manual button); price fetch cached for 5 minutes
+@st.cache_data(ttl=300, show_spinner=False)
+def _btc_price_cached():
+    """BTC price, fetched at most once per 5 minutes (page reruns reuse it)."""
+    return get_btc_price().get("price")
+
+
 try:
-    _btc = get_btc_price().get("price")
+    _btc = _btc_price_cached()
     if _btc:
         log_price_snapshot(_btc)
 except Exception:
