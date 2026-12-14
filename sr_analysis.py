@@ -838,6 +838,12 @@ def build_transparent_analysis(
     except Exception as e:
         logger.warning("best-fit failed: %s", e)
         analysis["best_fit"] = {"ok": False, "error": f"{type(e).__name__}: {e}"}
+    try:
+        from sr_zones import build_user_zones
+        analysis["user_zones"] = build_user_zones(daily, price, _now_ms)
+    except Exception as e:
+        logger.warning("user zones failed: %s", e)
+        analysis["user_zones"] = {"zones": [], "errors": [f"{type(e).__name__}: {e}"], "source": None, "note": "failed"}
 
     return analysis
 

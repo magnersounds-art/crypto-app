@@ -23,6 +23,7 @@ sys.path.insert(0, ".")
 
 import sr_bestfit as bf
 import sr_display as dp
+import sr_zones as zn
 import sr_recent as rc
 import sr_report as rp
 
@@ -606,6 +607,97 @@ class TestDisplayRefinement(unittest.TestCase):
         rows = [["Major resistance", "$61,000", "4h (1d unavailable)"]]
         out = dp.refine_major_rows(rows, self.sr(), self.fmt)
         self.assertIn("no qualifying daily zone", out[0][2]); self.assertEqual(out[0][1], "$61,000")
+
+
+# ── user-defined zones (manual order block etc.) ──────────────────────────────────────────────────
+def story_daily():
+    """Above the zone -> touch cluster -> deviation below (closes back above) -> cluster -> high-volume exit below -> stays below."""
+    n, t0 = 110, ms(2026, 6, 1)
+    d = {"open": [], "high": [], "low": [], "close": [], "volume": [], "ts": [t0 + i * DAY for i in range(n)]}
+
+    def put(h, l, c, v=1000.0):
+        d["open"].append(c); d["high"].append(h); d["low"].append(l); d["close"].append(c); d["volume"].append(v)
+    for i in range(n):
+        if i < 20: put(66500, 65000, 65800)
+        elif i < 26: put(60800, 58200, 59800, 1500)
+        elif i < 45: put(64000, 62000, 63000)
+        elif i == 45: put(60996, 55130, 60216, 2500)
+        elif i < 52: put(62000, 61000, 61500)
+        elif i < 60: put(61000, 58000, 59500, 900)
+        elif i == 60: put(59640, 50855, 52853, 5200)
+        else: put(51500, 46000, 48000 + (i % 5) * 100)
+    return d
+
+
+ZONE = {"name": "OB", "low": 57_900.0, "high": 60_156.0, "note": ""}
+
+
+class TestUserZones(unittest.TestCase):
+    def setUp(self):
+        self.d = story_daily(); self.now = self.d["ts"][-1] + DAY + 1000
+
+    def test_order_block_story_is_described_from_the_candles(self):
+        z = zn.analyse_zone(ZONE, self.d, self.d["close"][-1], self.now)
+        self.assertTrue(z["ok"]); self.assertEqual(z["position"], "below"); self.assertIn("resistance", z["role"])
+        self.assertEqual(z["exit"]["date"], "2026-07-31"); self.assertGreaterEqual(z["exit"]["vol_mult"], 5.0)
+        self.assertEqual(len(z["deviations"]), 1)
+        dev = z["deviations"][0]
+        self.assertEqual((dev["type"], dev["date"]), ("below", "2026-07-16")); self.assertAlmostEqual(dev["pct_beyond"], 4.78, places=1)
+        self.assertEqual(len(z["clusters"]), 3); self.assertIn("now resistance", z["ui_text"])
+        self.assertEqual(z["mid"], (57_900.0 + 60_156.0) / 2)
+
+    def test_price_inside_the_zone_has_no_exit(self):
+        d = story_daily(); d["close"][-1] = 59_000.0
+        z = zn.analyse_zone(ZONE, d, 59_000.0, self.now)
+        self.assertEqual(z["position"], "inside"); self.assertIsNone(z["exit"]); self.assertIn("inside", z["role"])
+
+    def test_the_forming_candle_is_never_treated_as_an_exit(self):
+        d = {k: v[:29] for k, v in story_daily().items()}
+        for k, v in (("high", 66500), ("low", 65000), ("close", 65800), ("open", 65800), ("volume", 1000.0)):
+            d[k][:29] = [v] * 29
+        d["ts"] = [ms(2026, 6, 1) + i * DAY for i in range(29)]
+        for k, v in (("high", 53000), ("low", 51000), ("close", 52000), ("open", 52000), ("volume", 9000.0)):
+            d[k].append(v)
+        d["ts"].append(ms(2026, 6, 1) + 29 * DAY)
+        z = zn.analyse_zone(ZONE, d, 52_000.0, d["ts"][-1] + 1000)     # last candle still forming
+        self.assertEqual(z["position"], "below"); self.assertIsNone(z["exit"]); self.assertIn("no close below it yet", z["role"])
+
+    def test_bad_zone_definitions_are_reported_not_dropped_silently(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as tmp:
+            p = os.path.join(tmp, "z.json")
+            with open(p, "w") as f:
+                json.dump({"zones": [{"name": "ok", "low": 1, "high": 2}, {"name": "inverted", "low": 5, "high": 3},
+                                     {"name": "nokey", "low": 1}, {"low": "x", "high": 2}]}, f)
+            zones, errs = zn.load_zones(p)
+            self.assertEqual([z["name"] for z in zones], ["ok"]); self.assertEqual(len(errs), 3)
+            self.assertEqual(zn.load_zones(os.path.join(tmp, "missing.json")), ([], []))
+            with open(p, "w") as f:
+                f.write("{not json")
+            self.assertTrue(zn.load_zones(p)[1])
+
+    def test_rows_and_report_lines(self):
+        z = zn.analyse_zone(ZONE, self.d, self.d["close"][-1], self.now)
+        uz = {"source": "x", "errors": [], "note": "manual", "zones": [z]}
+        rows = zn.zone_rows(uz, lambda v: f"${v:,.0f}")
+        self.assertTrue(rows[0][0].startswith("Zone (manual): OB")); self.assertIn("$57,900 - $60,156", rows[0][1]); self.assertIn("50% $59,028", rows[0][2])
+        text = chr(10).join(zn.report_lines(uz))
+        for needle in ("deviation below", "exit: first close below", "role reversal", "touch clusters"):
+            self.assertIn(needle, text)
+        sr = _sample_sr(); sr["analysis"]["user_zones"] = uz
+        full = rp.build_sr_report(sr, NOW_FORMING)
+        self.assertIn("7B. USER-DEFINED ZONES", full); self.assertIn("[OB]", full)
+        self.assertIn("MISSING: user zones", rp.build_sr_report(_sample_sr(), NOW_FORMING))
+
+    def test_missing_candles_give_an_error_row_not_numbers(self):
+        z = zn.analyse_zone(ZONE, None, 50_000.0, self.now)
+        self.assertFalse(z["ok"]); self.assertTrue(z["error"])
+        self.assertIn("unavailable", zn.zone_rows({"zones": [z]}, str)[0][2])
+
+    def test_input_not_mutated(self):
+        before = copy.deepcopy(self.d)
+        zn.analyse_zone(ZONE, self.d, self.d["close"][-1], self.now)
+        self.assertEqual(self.d, before)
 
 
 # ── existing calculations unchanged (golden) ──────────────────────────────────────────────────────

@@ -290,6 +290,11 @@ def build_sr_report(sr: Optional[Dict[str, Any]], now_ms: Optional[int] = None) 
         L.append("  " + _miss("4h analysis", "transparency analysis unavailable"))
     L += ["", "6. BEST-FIT SUPPORT AND RESISTANCE (confirmed candidates only)"] + _bestfit(an.get("best_fit"))
     L += ["", "7. CALCULATION SETTINGS, CANDLE COUNTS, COVERAGE"] + _settings(sr, an)
+    try:
+        from sr_zones import report_lines
+        L += ["", "7B. USER-DEFINED ZONES (manual; NOT confirmed support/resistance)"] + report_lines(an.get("user_zones"))
+    except Exception as e:
+        L += ["", "7B. USER-DEFINED ZONES (manual)", f"  MISSING: could not build ({type(e).__name__}: {e})"]
     warns = collect_warnings(sr, now_ms)
     L += ["", "8. DATA QUALITY: MISSING / STALE / ERRORS"] + ([f"  - {x}" for x in warns] if warns else ["  none detected"])
     return "\n".join(L)

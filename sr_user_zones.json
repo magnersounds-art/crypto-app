@@ -1,0 +1,5 @@
+{
+  "zones": [
+    {"name": "Order block Jun-Dec 2026", "low": 57900, "high": 60156, "note": "manual: touches Jun/Jul and Nov/Dec, deviation 21 Nov, volume exit 3 Dec"}
+  ]
+}

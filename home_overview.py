@@ -570,6 +570,11 @@ def build_categories(market_data, sector_coins, trending=None, periods=None, rsi
             sr_table["rows"] = refine_major_rows(sr_table["rows"], sr, _fmt_lvl)
         except Exception:
             pass                                    # display only: never break the S/R table
+        try:
+            from sr_zones import zone_rows
+            sr_table["rows"][-1:-1] = zone_rows((sr.get("analysis") or {}).get("user_zones"), _fmt_lvl)   # before "Last price"
+        except Exception:
+            pass                                    # display only: never break the S/R table
         sr_key = sr_all = []
         # Transparency dropdown content (closed by default in the UI layer)
         if sr.get("analysis"):
