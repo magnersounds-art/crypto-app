@@ -89,6 +89,25 @@ def _isolate_live_data(monkeypatch, tmp_path_factory):
 
 def pytest_sessionfinish(session, exitstatus):
     """Warn if a real data file changed during the run. If the app was open, the app may be the cause."""
+    _EXIT["code"] = int(exitstatus)
     changed = [f"{m}.{a}: {p}" for (m, a), p in _REAL.items() if _snap(p) != _BEFORE[(m, a)]]
     if changed:
         print("\nWARNING: real data files changed during the test run:\n  " + "\n  ".join(changed))
+
+
+_EXIT = {"code": 0}
+
+
+def pytest_unconfigure(config):
+    """Background history backfills (started by the Home page tests) can sit in rate-limit waits for
+    minutes and hold the process open after the last test. Exit as soon as the summary is printed.
+    Set PYTEST_NO_FORCE_EXIT=1 to turn this off."""
+    import threading
+    if os.environ.get("PYTEST_NO_FORCE_EXIT"):
+        return
+    stray = [t for t in threading.enumerate() if t is not threading.main_thread() and t.is_alive()]
+    if stray:
+        sys.stdout.flush()
+        sys.stderr.write(f"conftest: exiting now, {len(stray)} background thread(s) still running\n")
+        sys.stderr.flush()
+        os._exit(_EXIT["code"])
