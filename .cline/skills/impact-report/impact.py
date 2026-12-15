@@ -223,7 +223,7 @@ def report(arg):
     print("Tests reaching it:       " + fmt(ti))
     run = td or ti
     if run:
-        print("Run first:               pytest -q --tb=short " + " ".join(str(x) for x in run[:15]))
+        print("Run first:               pytest --tb=short " + " ".join(str(x) for x in run[:15]))
     print("Full suite recommended:  " + ("yes (" + "; ".join(why) + ")" if full else "no"))
     if (s.data or any(f.startswith("db:") for f in s.flags)) and p.stem not in conftest_text:
         print("WARNING: touches data/database but is not in tests/conftest.py. Check test isolation.")
