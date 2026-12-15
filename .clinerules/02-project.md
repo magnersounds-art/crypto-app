@@ -1,4 +1,4 @@
-Run pytest with -q --tb=short, on the affected file or test only. Never write full test output to a file and read it back. Report only the summary line and failures.
+Run pytest with --tb=short (pytest.ini already adds -q), on the affected file or test only. Never write full test output to a file and read it back. Report only the summary line and failures.
 
 Don't re-run the full test suite after each small edit.
 
