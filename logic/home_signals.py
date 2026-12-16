@@ -12,6 +12,7 @@ Pure functions, no Streamlit, no network:
 """
 from __future__ import annotations
 
+import logging
 import re
 from datetime import datetime, timedelta, timezone
 
@@ -37,21 +38,94 @@ def _fmt_mcap(n):
     return f"${n:,.0f}"
 
 
-def top_movers(coins, n=5):
-    """Top-n gainers (change > 0) and losers (change < 0) over 24h.
-    Each row: {"name", "symbol", "change", "mcap"}. Coins without a 24h change are ignored; fewer than n
-    rows are returned if the data has fewer positive / negative movers."""
-    rows = []
+logger = logging.getLogger(__name__)
+
+# Data-quality rules for Market Movers. A coin is excluded only when its OWN data contradicts itself or
+# cannot be trusted. There is no cap on how large a real move may be.
+MIN_VOLUME_USD = 10_000        # below this the quote is not a real market
+RANGE_TOLERANCE = 0.10         # price may sit this far outside its own 24h high/low (data lag)
+MAX_QUOTE_AGE_HOURS = 6        # older last_updated = stale
+UNUSUAL_GAIN_PCT = 100.0        # verified moves this big are flagged in the log, never hidden
+UNUSUAL_LOSS_PCT = -50.0
+
+
+def _num(v):
+    return float(v) if isinstance(v, (int, float)) and not isinstance(v, bool) and v == v else None
+
+
+def _parse_ts(s):
+    try:
+        t = datetime.fromisoformat(str(s).replace("Z", "+00:00"))
+    except ValueError:
+        return None
+    return t if t.tzinfo else t.replace(tzinfo=timezone.utc)
+
+
+def assess_coin(c, now=None):
+    """Reasons this coin's 24h change cannot be trusted ([] = usable). A check runs only if its field is
+    present on the row, so rows without these fields are not judged."""
+    now = now or datetime.now(timezone.utc)
+    bad = []
+    price = None
+    if "current_price" in c:
+        price = _num(c["current_price"])
+        if price is None or price <= 0:
+            bad.append("no valid price")
+    if "market_cap" in c:
+        m = _num(c["market_cap"])
+        if m is None or m <= 0:
+            bad.append("no market cap")
+    if "total_volume" in c:
+        v = _num(c["total_volume"])
+        if v is None or v < MIN_VOLUME_USD:
+            bad.append("low volume")
+    hi, lo = _num(c.get("high_24h")), _num(c.get("low_24h"))
+    if price and hi and lo and hi > 0 and lo > 0:
+        if price > hi * (1 + RANGE_TOLERANCE) or price < lo * (1 - RANGE_TOLERANCE):
+            bad.append("price outside 24h range")
+    if "last_updated" in c:
+        ts = _parse_ts(c["last_updated"])
+        if ts is None or now - ts > timedelta(hours=MAX_QUOTE_AGE_HOURS):
+            bad.append("stale quote")
+    return bad
+
+
+def validate_movers(coins, now=None):
+    """Split coins (that have a 24h change) into (valid, [(coin, reasons), ...])."""
+    valid, excluded = [], []
     for c in coins or []:
-        ch = _pct(c)
-        if ch is None:
+        if _pct(c) is None:
             continue
-        rows.append({
+        reasons = assess_coin(c, now)
+        if reasons:
+            excluded.append((c, reasons))
+        else:
+            valid.append(c)
+    return valid, excluded
+
+
+def top_movers(coins, n=5, now=None):
+    """Top-n gainers (change > 0) and losers (change < 0) over 24h, from coins whose data passes
+    assess_coin(). Each row: {"name", "symbol", "change", "mcap"} (+ "unusual": True for verified moves
+    of 100% or more). Coins without a 24h change are ignored; fewer than n rows are returned if the data
+    has fewer positive / negative movers."""
+    valid, excluded = validate_movers(coins, now)
+    for c, reasons in excluded:
+        logger.warning("Market Movers: excluded %s (%+.2f%%): %s",
+                       c.get("id") or c.get("name"), _pct(c), ", ".join(reasons))
+    rows = []
+    for c in valid:
+        ch = _pct(c)
+        row = {
             "name": c.get("name") or c.get("id") or "?",
             "symbol": str(c.get("symbol") or "").upper(),
             "change": round(ch, 2),
             "mcap": _fmt_mcap(c.get("market_cap")),
-        })
+        }
+        if ch >= UNUSUAL_GAIN_PCT or ch <= UNUSUAL_LOSS_PCT:
+            row["unusual"] = True
+            logger.info("Market Movers: unusual but verified move %s %+.2f%%", c.get("id") or c.get("name"), ch)
+        rows.append(row)
     gainers = sorted((r for r in rows if r["change"] > 0), key=lambda r: r["change"], reverse=True)[:n]
     losers = sorted((r for r in rows if r["change"] < 0), key=lambda r: r["change"])[:n]
     return gainers, losers

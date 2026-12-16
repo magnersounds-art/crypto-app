@@ -120,7 +120,7 @@ SECTORS = {
     "Gaming":    ["immutable-x","gala","axie-infinity","beam-2","pixels","gods-unchained"],
     "Payments & Interoperability": ["ripple","stellar","algorand","quant-network","hedera-hashgraph","iota"],
     "Privacy":   ["monero","zcash","secret","pirate-chain","dash"],
-    "Memes":     ["dogecoin","shiba-inu","pepe","dogwifcoin","bonk","floki","brett"],
+    "Memes":     ["dogecoin","shiba-inu","pepe","dogwifcoin","bonk","floki","based-brett"],
     "DePIN":     ["helium","iotex","hivemapper","dimo"],
     "DeFi":      ["uniswap","aave","curve-dao-token","jupiter-exchange-solana","hyperliquid","sky","lido-dao"],
 }

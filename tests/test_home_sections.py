@@ -52,7 +52,7 @@ def _coins():
     losers = [("dogecoin", "Dogecoin", "doge", -8.0), ("pepe", "Pepe", "pepe", -7.0), ("bonk", "Bonk", "bonk", -6.0),
               ("floki", "FLOKI", "floki", -5.0), ("brett", "Brett", "brett", -4.0),
               ("shiba-inu", "Shiba Inu", "shib", -3.0), ("dogwifcoin", "dogwifhat", "wif", -2.0)]
-    return [{"id": i, "name": n, "symbol": s, "price_change_percentage_24h": c, "current_price": 1, "total_volume": 1, "market_cap": 1e9 + abs(c)*1e8}
+    return [{"id": i, "name": n, "symbol": s, "price_change_percentage_24h": c, "current_price": 1, "total_volume": 5e6, "market_cap": 1e9 + abs(c)*1e8}
             for i, n, s, c in gains + losers]
 
 
