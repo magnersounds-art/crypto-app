@@ -18,3 +18,9 @@
 5. Five unpinned lines in requirements.txt (pytrends, beautifulsoup4, aiohttp, trendspy, pytest).
 6. Find why one test touches the network (SocketBlockedError warning).
 7. Merge sr-improvements into main when ready (public change).
+
+## Update 17 Dec 2026
+- Celestial Intel moved to its own app: ~/Documents/Celestial Intel/ (own git repo, one commit, runs on port 8502). Removed from the Crypto App menu and deleted from the project; it stays in git history.
+- Kept in the Crypto App: Shill Tracker, YouTube Intel, Exchange Intel (to refine).
+- Cline sign-off word in .clinerules/02-project.md changed to "LOve".
+- Not pushed: 6+ local commits on sr-improvements (repo is public, review before pushing).
